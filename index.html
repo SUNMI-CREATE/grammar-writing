@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* 카톡 안 브라우저로 열면 기록(localStorage)이 사라지기 쉬워서 크롬·사파리로 넘김 ('영어 성장 로드맵'과 같은 방식).
+   ① 카톡 전용 주소로 외부 브라우저 열기 ② 1.5초 뒤에도 그대로면 안드로이드는 크롬 직접 열기 */
+window.openOutside=function(){
+  try{
+    var u=location.href, android=/Android/i.test(navigator.userAgent||'');
+    location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+    if(android) setTimeout(function(){
+      if(document.visibilityState==='visible') location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+    },1500);
+  }catch(e){}
+};
+window.IN_KAKAO=/KAKAOTALK/i.test(navigator.userAgent||'');
+(function(){
+  try{
+    if(!window.IN_KAKAO) return;
+    if(window.self!==window.top) return;
+    if(!/^https?:$/.test(location.protocol)) return;
+    window.openOutside();
+  }catch(e){}
+})();
+</script>
+<title>중등 문법 쓰기 훈련</title>
+<style>
+/* 색은 '영어 성장 로드맵'과 같은 집안으로 맞춤 */
+:root{
+  --bg:#f5f6fa; --card:#ffffff; --ink:#1d2230; --sub:#5d6678; --line:#e2e5ee; --line-strong:#c5c9d6;
+  --brand:#5446d6; --brand-soft:#eeebff; --brand-mid:#d6d1fa; --brand-ink:#5a51b8;
+  --surface:#ffffff; --surface2:#f8f9fc; --muted:#f1f2f6;
+  --ok:#15803d; --ok-soft:#e8f6ee; --ok-ink:#14532d;
+  --mid:#b45309; --mid-soft:#fdf3e2; --mid-ink:#78350f;
+  --warn:#c2410c; --warn-soft:#fdf0e7; --warn-ink:#7c2d12;
+  --add:#d9f2e3; --del:#fbe0d6;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#14151c; --card:#1c1e27; --ink:#e8eaf2; --sub:#a3aabb; --line:#323646; --line-strong:#454a5e;
+  --brand:#8a7ff2; --brand-soft:#2a2650; --brand-mid:#3d3775; --brand-ink:#c3bdfa;
+  --surface:#232633; --surface2:#20222d; --muted:#2a2d3a;
+  --ok:#4ade80; --ok-soft:#173a2a; --ok-ink:#bbf7d0;
+  --mid:#fbbf24; --mid-soft:#3d2f14; --mid-ink:#fde68a;
+  --warn:#f08a5d; --warn-soft:#43291a; --warn-ink:#fed7aa;
+  --add:#1d4a30; --del:#5a2a1a; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#14151c; --card:#1c1e27; --ink:#e8eaf2; --sub:#a3aabb; --line:#323646; --line-strong:#454a5e;
+  --brand:#8a7ff2; --brand-soft:#2a2650; --brand-mid:#3d3775; --brand-ink:#c3bdfa;
+  --surface:#232633; --surface2:#20222d; --muted:#2a2d3a;
+  --ok:#4ade80; --ok-soft:#173a2a; --ok-ink:#bbf7d0;
+  --mid:#fbbf24; --mid-soft:#3d2f14; --mid-ink:#fde68a;
+  --warn:#f08a5d; --warn-soft:#43291a; --warn-ink:#fed7aa;
+  --add:#1d4a30; --del:#5a2a1a; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:720px;margin:0 auto;padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 12px}
+.logo{font-weight:800;font-size:18px;color:var(--brand);cursor:pointer;background:none;border:0;padding:0;font-family:inherit}
+.who{font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+h1{font-size:24px;line-height:1.4;margin:0 0 10px;text-wrap:balance}
+h2{font-size:20px;line-height:1.45;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:0 0 12px;text-wrap:pretty}
+.lead{color:var(--sub)}
+.note{font-size:14.5px;color:var(--sub);line-height:1.65}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:12px 18px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;min-height:48px}
+.btn:hover{border-color:var(--line-strong)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.wide{width:100%}
+.btn.sm{padding:8px 12px;font-size:14.5px;min-height:38px}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--sub)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-family:inherit;background:var(--surface);color:var(--ink)}
+textarea{min-height:96px;resize:vertical;font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+input:focus,textarea:focus{outline:none;border-color:var(--brand)}
+/* 학년 탭 */
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{flex:1;appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 0;font:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+/* 주제 카드 */
+.topics{display:grid;gap:8px}
+.tp{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}
+.tp:hover{border-color:var(--brand)}
+.tp .no{flex:0 0 30px;height:30px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.tp .bd{flex:1;min-width:0}
+.tp b{display:block;font-size:16.5px}
+.tp small{display:block;color:var(--sub);font-size:14px;line-height:1.5}
+.tp .stt{flex:0 0 auto;white-space:nowrap;font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:3px}
+.tp.off{opacity:.55;cursor:default}
+.tp.off:hover{border-color:var(--line)}
+.stt.none{background:var(--muted);color:var(--sub)}
+.stt.ing{background:var(--mid-soft);color:var(--mid-ink)}
+.stt.star{background:var(--ok-soft);color:var(--ok-ink)}
+.stt.soon{background:transparent;color:var(--sub);border:1px dashed var(--line-strong)}
+/* 문제 화면 */
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--sub);font-size:14px;margin-bottom:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13.5px;font-weight:700;background:var(--brand-soft);color:var(--brand-ink)}
+.bar{height:6px;background:var(--muted);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.ko{font-size:18px;font-weight:700;line-height:1.6;margin:4px 0 10px}
+.en{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.6}
+.given{border:1.5px solid var(--line-strong);border-radius:12px;padding:12px 14px;margin:6px 0 12px;background:var(--surface2)}
+.given.bad{border-style:dashed}
+.hintw{font-size:15px;color:var(--sub);margin:0 0 10px}
+.hintw b{color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-weight:600}
+.conds{margin:0 0 12px;padding:10px 14px 10px 32px;background:var(--brand-soft);border-radius:12px;font-size:15px}
+.conds li{margin:2px 0}
+/* 단어 카드 배열 */
+.slot{min-height:64px;border:1.5px dashed var(--line-strong);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;margin-bottom:10px;background:var(--surface2)}
+.slot:empty::before{content:"아래 카드를 순서대로 눌러 주세요";color:var(--sub);font-size:14.5px;padding:8px 6px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{appearance:none;border:1.5px solid var(--brand-mid);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-family:Georgia,"Times New Roman",serif;font-size:17px;cursor:pointer;min-height:42px}
+.chip.used{display:none}
+.slot .chip{border-color:var(--brand);background:var(--brand-soft)}
+/* 채점 결과 */
+.fb{border-radius:14px;padding:14px;margin-top:14px}
+.fb.s2{background:var(--ok-soft);color:var(--ok-ink)}
+.fb.s1{background:var(--mid-soft);color:var(--mid-ink)}
+.fb.s0{background:var(--warn-soft);color:var(--warn-ink)}
+.fb h3{margin:0 0 6px;font-size:18px}
+.fb .lbl{font-size:13.5px;font-weight:700;margin-top:10px;opacity:.85}
+.fb .en{color:var(--ink);background:var(--card);border-radius:10px;padding:8px 12px;margin-top:4px;font-size:17px}
+.fb ul{margin:6px 0 0;padding-left:20px}
+.fb li{margin:3px 0;line-height:1.6}
+.d-del{background:var(--del);text-decoration:line-through;text-decoration-thickness:1.5px;border-radius:4px;padding:0 2px}
+.d-add{background:var(--add);border-radius:4px;padding:0 2px;font-weight:700}
+.claim{font-size:14px;margin-top:10px}
+/* 결과 */
+.big{font-size:44px;font-weight:800;color:var(--brand);line-height:1.1}
+.big small{font-size:20px;color:var(--sub);font-weight:700}
+.rl{list-style:none;margin:0;padding:0}
+.rl li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:flex-start}
+.rl li:first-child{border-top:0}
+.rl .pt{flex:0 0 auto;font-weight:800;font-size:14px;border-radius:8px;padding:2px 8px}
+.pt.p2{background:var(--ok-soft);color:var(--ok-ink)} .pt.p1{background:var(--mid-soft);color:var(--mid-ink)} .pt.p0{background:var(--warn-soft);color:var(--warn-ink)}
+.rl .en{font-size:16px}
+.rl small{display:block;color:var(--sub);font-size:14px}
+.ex{margin:6px 0 0;padding-left:20px}
+.ex li{margin:4px 0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.kv div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px;color:var(--sub)}
+.kv b{display:block;font-size:18px;color:var(--ink)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.sw input{width:22px;height:22px;accent-color:var(--brand);flex:0 0 auto}
+.err{color:var(--warn);font-size:14.5px;min-height:1em;margin-top:8px}
+.foot{font-size:13.5px;color:var(--sub);text-align:center;margin-top:20px;line-height:1.7}
+@media (max-width:420px){ .card{padding:16px} h1{font-size:22px} .big{font-size:38px} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* ===== 문법 주제 36개 (시중 문법책 순서: 천일문 중등 Grammar L1~3 뼈대, Grammar Inside·해커스·마더텅으로 다듬음) =====
+   id: "학년-번호". tip/ex는 주제 첫 화면의 30초 복습. 문제가 있는 주제만 tip을 채움.
+   note: 출판사마다 학년이 갈리는 주제 표시 */
+const TOPICS = [
+  {id:"1-1",g:1,no:1,nm:"be동사",rg:"am/is/are, was/were, 부정·의문",
+   tip:["am/is/are는 '~이다, ~에 있다'라는 뜻이에요. 과거는 was/were를 써요.","I는 am, he·she·it 같은 하나는 is, you·we·they 같은 여럿은 are예요.","부정문은 be동사 뒤에 not을 붙이고, 의문문은 be동사를 맨 앞으로 보내요."],
+   ex:["I am a middle school student.","Were you at home yesterday?"]},
+  {id:"1-2",g:1,no:2,nm:"일반동사",rg:"현재(3인칭 -s)·과거(-ed, 불규칙), 부정·의문",
+   tip:["주어가 he·she·it 같은 하나면, 현재형 동사에 -s나 -es를 붙여요.","과거는 -ed를 붙이거나 불규칙형(went, bought)을 써요.","부정문·의문문은 do/does/did를 쓰고, 그 뒤 동사는 원형으로 써요."],
+   ex:["My brother plays soccer every day.","Did you finish your homework?"]},
+  {id:"1-3",g:1,no:3,nm:"현재진행·미래",rg:"be + -ing, will, be going to"},
+  {id:"1-4",g:1,no:4,nm:"조동사",rg:"can, may, must, have to, should"},
+  {id:"1-5",g:1,no:5,nm:"명사·관사",rg:"셀 수 있는/없는 명사, a/an/the"},
+  {id:"1-6",g:1,no:6,nm:"대명사",rg:"인칭·지시·재귀대명사, 비인칭 it"},
+  {id:"1-7",g:1,no:7,nm:"형용사·부사·비교",rg:"꾸미는 말, -er/-est, as ~ as"},
+  {id:"1-8",g:1,no:8,nm:"문장의 종류",rg:"명령문·제안문·감탄문, 의문사, 부가의문문"},
+  {id:"1-9",g:1,no:9,nm:"문장의 형식",rg:"감각동사 + 형용사, give(주다)·make(만들다)"},
+  {id:"1-10",g:1,no:10,nm:"to부정사·동명사",rg:"~하는 것, ~하기 위해, -ing"},
+  {id:"1-11",g:1,no:11,nm:"전치사",rg:"시간·장소 전치사"},
+  {id:"1-12",g:1,no:12,nm:"접속사",rg:"and/but/or, when, because, that"},
+
+  {id:"2-1",g:2,no:1,nm:"문장의 형식",rg:"want + 사람 + to, make + 사람 + 형용사"},
+  {id:"2-2",g:2,no:2,nm:"시제 (현재완료)",rg:"현재완료: 경험·계속·완료·결과",
+   tip:["현재완료는 have/has + p.p.예요. 과거에 시작한 일이 지금과 이어질 때 써요.","'~한 적 있다(경험)', '~해 왔다(계속)', '막 ~했다(완료)', '~해 버렸다(결과)'의 뜻이에요.","기간은 for(5년 동안), 시작 시점은 since(2020년부터)로 써요. yesterday·ago처럼 지난 때를 콕 집는 말과는 같이 쓰지 않아요."],
+   ex:["I have lived here for five years.","Have you ever been to Jeju Island?"]},
+  {id:"2-3",g:2,no:3,nm:"조동사",rg:"would like to, had better, used to"},
+  {id:"2-4",g:2,no:4,nm:"수동태",rg:"be + p.p., by ~, 조동사 수동태",note:"책에 따라 중1에서 배우기도 해요",
+   tip:["수동태는 be + p.p.이고 '~되다, ~받다'라는 뜻이에요.","누가 했는지는 by ~로 써요. 중요하지 않으면 빼도 돼요.","시제는 be동사로 나타내요(is/was/will be). 조동사 뒤에는 be + p.p.를 써요(must be cleaned)."],
+   ex:["This song was written by my sister.","The room must be cleaned every day."]},
+  {id:"2-5",g:2,no:5,nm:"to부정사",rg:"명사·형용사·부사 쓰임, 의문사 + to",
+   tip:["to부정사는 to + 동사원형이에요. to 뒤에 -ing나 과거형을 쓰지 않아요.","쓰임은 세 가지예요: '~하는 것'(명사), 명사 뒤에서 '~할'(형용사), '~하기 위해, ~해서'(부사).","의문사 + to: what to do(무엇을 할지), how to swim(수영하는 법), where to go(어디로 갈지)."],
+   ex:["I went to the store to buy milk.","I don't know what to say."]},
+  {id:"2-6",g:2,no:6,nm:"동명사",rg:"주어·목적어, 동명사만 받는 동사"},
+  {id:"2-7",g:2,no:7,nm:"분사",rg:"-ing / p.p.로 명사 꾸미기, 감정 분사"},
+  {id:"2-8",g:2,no:8,nm:"대명사·형용사·부사",rg:"one/another/the other, 수량 표현"},
+  {id:"2-9",g:2,no:9,nm:"비교",rg:"비교급 강조, the 비교급, the 비교급"},
+  {id:"2-10",g:2,no:10,nm:"접속사",rg:"if, although, so ~ that, both A and B"},
+  {id:"2-11",g:2,no:11,nm:"관계대명사",rg:"who, which, that, whose",
+   tip:["관계대명사는 명사 뒤에 설명을 붙일 때 써요.","사람 뒤에는 who, 사물·동물 뒤에는 which, 둘 다 that을 쓸 수 있어요. '~의'는 whose예요.","관계대명사가 앞 명사를 대신하니까, 뒤 문장에서 그 명사(it, him)를 또 쓰지 않아요."],
+   ex:["I have a friend who lives in Busan.","This is the book which I bought yesterday."]},
+  {id:"2-12",g:2,no:12,nm:"가정법 (기본)",rg:"If + 과거, would + 동사원형"},
+
+  {id:"3-1",g:3,no:1,nm:"완료시제",rg:"현재완료 진행, 과거완료"},
+  {id:"3-2",g:3,no:2,nm:"조동사",rg:"조동사 + have p.p."},
+  {id:"3-3",g:3,no:3,nm:"수동태",rg:"4·5형식 수동태, 구동사 수동태"},
+  {id:"3-4",g:3,no:4,nm:"부정사",rg:"의미상 주어, too ~ to, enough to, 가주어 it"},
+  {id:"3-5",g:3,no:5,nm:"분사",rg:"분사구문"},
+  {id:"3-6",g:3,no:6,nm:"동명사",rg:"의미상 주어, 동명사 관용 표현"},
+  {id:"3-7",g:3,no:7,nm:"비교",rg:"원급·비교급으로 최상급 뜻 쓰기"},
+  {id:"3-8",g:3,no:8,nm:"접속사",rg:"간접의문문, 상관접속사"},
+  {id:"3-9",g:3,no:9,nm:"관계사",rg:"what, 관계부사, 계속적 용법"},
+  {id:"3-10",g:3,no:10,nm:"가정법",rg:"가정법 과거완료, I wish, as if"},
+  {id:"3-11",g:3,no:11,nm:"일치·화법",rg:"시제 일치, 전하는 말"},
+  {id:"3-12",g:3,no:12,nm:"특수구문",rg:"강조, 도치, 생략"}
+];
+const TYPE_NM = {arr:"단어 배열", fix:"틀린 곳 고쳐 쓰기", ko:"우리말 보고 쓰기", cond:"조건 맞춰 쓰기"};
+const TYPE_HOW = {
+  arr:"카드를 눌러 영어 문장을 순서대로 만드세요. 놓은 카드를 다시 누르면 빠져요.",
+  fix:"틀린 문장을 바르게 고쳐서 문장 전체를 다시 쓰세요.",
+  ko:"우리말 뜻에 맞게 영어 문장을 쓰세요. 힌트 단어를 써도 좋아요.",
+  cond:"조건을 모두 지켜서 영어 문장을 쓰세요. 줄임말(don't 등)은 한 단어로 세요."
+};
+
+</script>
+<script type="text/plain" id="bank">
+"id","topic","type","ko","given","answers","core","cond","words","mistakes"
+"1-1a1","1-1","arr","나의 엄마는 지금 부엌에 계신다.","is / my / in / mom / the / kitchen / now","My mom is in the kitchen now.|Now my mom is in the kitchen.","mom is","","",""
+"1-1a2","1-1","arr","너는 어제 학교에 늦었니?","you / late / were / for / school / yesterday","Were you late for school yesterday?","were you","","",""
+"1-1a3","1-1","arr","그 영화는 재미있지 않았다.","was / the / not / movie / interesting","The movie was not interesting.","was not","","",""
+"1-1f1","1-1","fix","여동생과 나는 좋은 친구이다.","My sister and I is good friends.","My sister and I are good friends.","i are","","","and i is =>주어가 'My sister and I'로 두 사람이라 are를 써요."
+"1-1f2","1-1","fix","너희 아빠는 선생님이시니?","Are your father a teacher?","Is your father a teacher?","is your father","",""," are your father =>your father는 한 사람이라 Is로 물어요."
+"1-1f3","1-1","fix","그들은 어젯밤에 매우 피곤했다.","They was very tired last night.","They were very tired last night.","they were","",""," they was =>they의 과거형은 were예요. was는 I, he, she, it에 써요. ;;  they are =>last night(어젯밤)이 있으니 과거형 were를 써요."
+"1-1k1","1-1","ko","그 고양이들은 상자 안에 있다.","cat, box","The cats are in the box.|The cats are in a box.","cats are","",""," cats is =>cats는 여러 마리라 are를 써요. ;;  cat is =>'고양이들'이니 cats are로 써요. ;;  cat are =>'고양이들'은 여러 마리라 cats로 써요."
+"1-1k2","1-1","ko","나는 지금 배고프지 않다.","hungry","I am not hungry now.|I am not hungry right now.|Now I am not hungry.|I am not hungry.","am not","",""," i not =>be동사 am이 빠졌어요. I am not ~으로 써요. ;;  do not hungry =>hungry는 형용사라서 be동사로 부정해요: I am not hungry. ;;  i is =>I 뒤에는 am을 써요."
+"1-1k3","1-1","ko","너의 형은 키가 크니?","brother, tall","Is your brother tall?","is your brother","",""," are your brother =>your brother는 한 사람이라 Is로 물어요. ;;  does your brother =>tall은 형용사라서 do/does가 아니라 Is로 물어요."
+"1-1c1","1-1","cond","우리는 작년에 같은 반이었다.","same, class","We were in the same class last year.|Last year we were in the same class.","we were","be동사의 과거형을 쓸 것;same, class를 쓸 것;8단어로 쓸 것","8"," we was =>we의 과거형은 were예요. ;;  we are =>작년 일이니 과거형 were를 써요."
+"1-1c2","1-1","cond","그 책들은 내 것이 아니었다.","mine","The books were not mine.|The books weren't mine.","were not","be동사의 부정문으로 쓸 것;The books로 시작할 것;5단어 이하로 쓸 것","","books was =>the books는 여러 권이라 were를 써요. ;;  did not mine =>mine 앞에는 be동사가 필요해요: were not mine."
+"1-1c3","1-1","cond","너희 부모님은 지금 집에 계시니?","home","Are your parents at home now?","are your parents","be동사로 묻는 문장으로 쓸 것;at home을 쓸 것;6단어로 쓸 것","6"," is your parents =>your parents는 두 분이라 Are로 물어요. ;;  do your parents =>'집에 있다'는 be동사로 물어요: Are your parents at home?"
+"1-2a1","1-2","arr","그는 매일 아침 우유를 마신다.","he / milk / drinks / every / morning","He drinks milk every morning.|Every morning he drinks milk.","drinks","","",""
+"1-2a2","1-2","arr","너는 지난 주말에 영화를 봤니?","did / you / a movie / watch / last / weekend","Did you watch a movie last weekend?","did you watch","","",""
+"1-2a3","1-2","arr","내 여동생은 당근을 좋아하지 않는다.","my sister / like / doesn't / carrots","My sister doesn't like carrots.","does not like","","",""
+"1-2f1","1-2","fix","그녀는 버스로 학교에 간다.","She go to school by bus.","She goes to school by bus.","she goes","",""," she go =>주어가 she라서 동사에 -es를 붙여 goes로 써요."
+"1-2f2","1-2","fix","나는 어제 새 가방을 샀다.","I buyed a new bag yesterday.","I bought a new bag yesterday.|Yesterday I bought a new bag.","bought","",""," buyed =>buy의 과거형은 bought예요(불규칙). ;;  buy a new =>어제 일이니 과거형 bought로 써요."
+"1-2f3","1-2","fix","그는 피아노를 치니?","Does he plays the piano?","Does he play the piano?","does he play","",""," does he plays =>Does가 이미 -s 몫을 하니까 동사는 원형 play로 써요. ;;  do he =>he는 한 사람이라 Does로 물어요."
+"1-2k1","1-2","ko","우리는 어제 공원에서 축구를 했다.","play, soccer, park","We played soccer in the park yesterday.|Yesterday we played soccer in the park.|We played soccer at the park yesterday.|Yesterday we played soccer at the park.","we played","",""," we play =>어제(yesterday) 일이니 과거형 played로 써요. ;;  we did play =>평서문에서는 did 없이 played로 써요."
+"1-2k2","1-2","ko","우리 아빠는 커피를 마시지 않으신다.","drink, coffee","My dad doesn't drink coffee.|My father doesn't drink coffee.","does not drink","",""," do not drink =>주어 my dad는 한 사람이라 doesn't(does not)를 써요. ;;  does not drinks =>doesn't 뒤에는 동사원형 drink를 써요. ;;  is not drink =>drink는 일반동사라 doesn't로 부정해요."
+"1-2k3","1-2","ko","그녀는 어젯밤에 숙제를 끝냈니?","finish, homework","Did she finish her homework last night?","did she finish","",""," did she finished =>Did 뒤에는 동사원형 finish를 써요. ;;  does she finish =>어젯밤 일이니 Did로 물어요."
+"1-2c1","1-2","cond","민수는 매주 토요일에 할머니를 찾아뵌다.","visit, grandmother","Minsu visits his grandmother every Saturday.|Every Saturday Minsu visits his grandmother.","visits","현재형으로 쓸 것;visit, grandmother를 쓸 것;6단어로 쓸 것","6"," minsu visit =>주어 Minsu는 한 사람이라 visits로 써요. ;;  visited =>매주 하는 일이라 현재형 visits로 써요."
+"1-2c2","1-2","cond","나는 오늘 아침에 아침밥을 먹지 않았다.","eat, breakfast","I did not eat breakfast this morning.","did not eat","과거 부정문으로 쓸 것;줄임말 없이 쓸 것;7단어로 쓸 것","7"," did not ate =>did not 뒤에는 동사원형 eat을 써요. ;;  do not eat =>오늘 아침 일은 이미 지난 일이라 did not을 써요."
+"1-2c3","1-2","cond","너의 남동생은 매일 학교에 걸어가니?","walk, every day","Does your brother walk to school every day?","does your brother walk","일반동사의 의문문으로 쓸 것;walk, every day를 쓸 것;8단어로 쓸 것","8"," does your brother walks =>Does 뒤에는 동사원형 walk를 써요. ;;  do your brother =>your brother는 한 사람이라 Does로 물어요. ;;  is your brother walk =>walk는 일반동사라 Does로 물어요."
+"2-2a1","2-2","arr","나는 그 영화를 세 번 본 적이 있다.","I / have / seen / the movie / three times","I have seen the movie three times.","have seen","","",""
+"2-2a2","2-2","arr","그녀는 2020년부터 서울에 살아 왔다.","she / has / lived / in Seoul / since / 2020","She has lived in Seoul since 2020.|Since 2020 she has lived in Seoul.","has lived","","",""
+"2-2a3","2-2","arr","너는 제주도에 가 본 적 있니?","have / you / ever / been / to / Jeju Island","Have you ever been to Jeju Island?","have you ever been","","",""
+"2-2f1","2-2","fix","나는 어제 숙제를 끝냈다.","I have finished my homework yesterday.","I finished my homework yesterday.|Yesterday I finished my homework.","i finished","",""," have finished =>yesterday처럼 지난 때를 콕 집는 말은 현재완료와 같이 쓰지 않아요. 과거형 finished로 써요."
+"2-2f2","2-2","fix","그는 5년 동안 여기에 살아 왔다.","He has lived here since five years.","He has lived here for five years.|He has lived here for 5 years.","for five years|for 5 years","",""," since five =>'5년 동안'처럼 기간에는 for, '2020년부터'처럼 시작 시점에는 since를 써요. ;;  since 5 =>'5년 동안'처럼 기간에는 for를 써요."
+"2-2f3","2-2","fix","너는 태국 음식을 먹어 본 적 있니?","Have you ever eat Thai food?","Have you ever eaten Thai food?","ever eaten","",""," ever eat =>현재완료는 have + p.p.예요. eat의 p.p.는 eaten이에요. ;;  ever ate =>ate는 과거형이에요. p.p.인 eaten을 써요."
+"2-2k1","2-2","ko","우리는 10년 동안 서로 알고 지냈다.","know, each other","We have known each other for ten years.|We have known each other for 10 years.","have known","",""," have knew =>know의 p.p.는 known이에요. ;;  have know =>have 뒤에는 p.p. known을 써요. ;;  since ten =>'10년 동안'은 기간이라 for를 써요. ;;  we know each other for =>지금까지 이어진 일이라 have known으로 써요."
+"2-2k2","2-2","ko","기차가 막 떠났다.","train, just, leave","The train has just left.","has just left","",""," have just left =>주어 the train은 하나라 has를 써요. ;;  has just leaved =>leave의 p.p.는 left예요. ;;  has just leave =>has 뒤에는 p.p. left를 써요."
+"2-2k3","2-2","ko","그는 아직 그 이메일을 보내지 않았다.","send, email, yet","He has not sent the email yet.|He hasn't sent the email yet.","has not sent","",""," has not send =>send의 p.p.는 sent예요. ;;  did not send =>'아직 ~하지 않았다'는 현재완료 has not sent ~ yet으로 써요. ;;  have not sent =>주어 he는 한 사람이라 has를 써요."
+"2-2c1","2-2","cond","나는 어제부터 (지금까지) 아팠다.","sick, since","I have been sick since yesterday.|I have been ill since yesterday.","have been sick|have been ill","현재완료로 쓸 것;since를 쓸 것;6단어로 쓸 것","6"," am sick since =>어제부터 지금까지 이어지니 have been으로 써요. ;;  have be =>be의 p.p.는 been이에요."
+"2-2c2","2-2","cond","너는 얼마나 오랫동안 피아노를 배워 왔니?","learn, piano","How long have you learned the piano?|How long have you learnt the piano?","how long have you","How long으로 시작할 것;현재완료로 쓸 것;7단어로 쓸 것","7"," how long did you =>지금까지 이어진 기간을 물으니 have you + p.p.로 써요. ;;  have you learn =>learn의 p.p.는 learned예요. ;;  how long do you =>지금까지 이어진 기간을 물으니 have you + p.p.로 써요."
+"2-2c3","2-2","cond","그녀는 열쇠를 잃어버렸다. (그래서 지금 없다)","lose, key","She has lost her key.|She has lost her keys.","has lost","현재완료로 쓸 것;lose, key를 쓸 것;5단어로 쓸 것","5"," has losed =>lose의 p.p.는 lost예요. ;;  she lost =>지금도 없다는 결과를 말하니 현재완료 has lost로 써요. ;;  have lost =>주어 she는 한 사람이라 has를 써요."
+"2-4a1","2-4","arr","이 다리는 1990년에 지어졌다.","this bridge / was / built / in / 1990","This bridge was built in 1990.|In 1990 this bridge was built.","was built","","",""
+"2-4a2","2-4","arr","영어는 많은 나라에서 쓰인다.","English / is / spoken / in / many / countries","English is spoken in many countries.|In many countries English is spoken.","is spoken","","",""
+"2-4a3","2-4","arr","그 편지는 내일 보내질 것이다.","the letter / will / be / sent / tomorrow","The letter will be sent tomorrow.|Tomorrow the letter will be sent.","will be sent","","",""
+"2-4f1","2-4","fix","그 창문은 지호에 의해 깨졌다.","The window was broke by Jiho.","The window was broken by Jiho.","was broken","",""," was broke =>수동태는 be + p.p.예요. break의 p.p.는 broken이에요. ;;  was breaked =>break의 p.p.는 broken이에요."
+"2-4f2","2-4","fix","이 케이크는 우리 엄마가 만드셨다.","This cake made by my mom.","This cake was made by my mom.|This cake was made by my mother.","was made","",""," cake made =>수동태에는 be동사가 꼭 필요해요: was made. ;;  cake is made =>엄마가 이미 만드신 일이니 과거 was made로 써요."
+"2-4f3","2-4","fix","그 방은 매일 청소되어야 한다.","The room must cleaned every day.","The room must be cleaned every day.","must be cleaned","",""," must cleaned =>조동사 뒤 수동태는 must be + p.p.예요. ;;  must is cleaned =>조동사 뒤에는 be동사 원형 be를 써요."
+"2-4k1","2-4","ko","그 노래는 많은 사람들에게 사랑받는다.","love, by","The song is loved by many people.|That song is loved by many people.|The song is loved by a lot of people.|That song is loved by a lot of people.","is loved","",""," song loves =>노래가 '사랑받는' 쪽이라 is loved by로 써요. ;;  is love by =>be 뒤에는 p.p. loved를 써요. ;;  song loved by =>수동태에는 be동사가 필요해요: is loved."
+"2-4k2","2-4","ko","이 사진들은 우리 삼촌이 찍은 것이다. (수동태로)","take, picture, uncle","These pictures were taken by my uncle.|These photos were taken by my uncle.","were taken","",""," was taken =>these pictures는 여러 장이라 were를 써요. ;;  were took =>take의 p.p.는 taken이에요. ;;  my uncle took =>이번 문제는 수동태로 써요: These pictures were taken by ~"
+"2-4k3","2-4","ko","그 문은 어제 잠겨 있지 않았다.","door, lock","The door was not locked yesterday.|The door wasn't locked yesterday.|Yesterday the door was not locked.","was not locked","",""," did not lock =>문이 '잠기는' 쪽이라 was not locked로 써요. ;;  was not lock =>be 뒤에는 p.p. locked를 써요. ;;  is not locked =>어제 일이니 was not locked로 써요."
+"2-4c1","2-4","cond","그 소설은 한 학생에 의해 쓰였다.","write, novel","The novel was written by a student.","was written","수동태로 쓸 것;write, novel을 쓸 것;7단어로 쓸 것","7"," was wrote =>write의 p.p.는 written이에요. ;;  was writed =>write의 p.p.는 written이에요. ;;  student wrote =>이번 문제는 수동태로 써요: The novel was written by ~"
+"2-4c2","2-4","cond","그 숙제는 금요일까지 끝내져야 한다.","must, finish","The homework must be finished by Friday.|The homework must be done by Friday.","must be finished|must be done","조동사 must와 수동태를 쓸 것;The homework로 시작할 것;7단어로 쓸 것","7"," must finish =>숙제가 '끝내지는' 쪽이라 must be finished로 써요. ;;  must finished =>조동사 뒤 수동태는 must be + p.p.예요."
+"2-4c3","2-4","cond","이 박물관은 매년 많은 관광객이 찾는다.","visit, tourist","This museum is visited by many tourists every year.|Every year this museum is visited by many tourists.","is visited","수동태로 쓸 것;This museum을 주어로 쓸 것;9단어로 쓸 것","9"," museum visits =>박물관이 '방문받는' 쪽이라 is visited by로 써요. ;;  are visited =>this museum은 하나라 is를 써요. ;;  is visit =>be 뒤에는 p.p. visited를 써요."
+"2-5a1","2-5","arr","나는 우유를 사기 위해 가게에 갔다.","I / went / to / the store / to / buy / milk","I went to the store to buy milk.|To buy milk I went to the store.","to buy","","",""
+"2-5a2","2-5","arr","나는 무엇을 말해야 할지 몰랐다.","I / didn't / know / what / to / say","I didn't know what to say.","what to say","","",""
+"2-5a3","2-5","arr","그녀는 읽을 책이 많다.","she / has / many books / to / read","She has many books to read.","books to read","","",""
+"2-5f1","2-5","fix","나는 언젠가 파리를 방문하고 싶다.","I want visiting Paris someday.","I want to visit Paris someday.|Someday I want to visit Paris.","want to visit","",""," want visiting =>want 뒤에는 to + 동사원형을 써요: want to visit. ;;  want to visiting =>to 뒤에는 동사원형 visit을 써요. ;;  want visit =>want 뒤에 to가 빠졌어요: want to visit."
+"2-5f2","2-5","fix","그는 시험에 통과하기 위해 열심히 공부했다.","He studied hard to passing the test.","He studied hard to pass the test.|He studied hard to pass the exam.","to pass","",""," to passing =>to 뒤에는 동사원형 pass를 써요. ;;  for pass =>'~하기 위해'는 to + 동사원형이에요."
+"2-5f3","2-5","fix","이 기계 쓰는 법을 알려 줄래?","Can you tell me how use this machine?","Can you tell me how to use this machine?|Could you tell me how to use this machine?","how to use","",""," how use =>'~하는 법'은 how to + 동사원형이에요. ;;  how to using =>to 뒤에는 동사원형 use를 써요."
+"2-5k1","2-5","ko","나의 꿈은 수의사가 되는 것이다.","dream, become, vet","My dream is to become a vet.|My dream is to be a vet.|My dream is to become a veterinarian.|My dream is to be a veterinarian.","to become|to be","",""," is become =>'되는 것'은 to become으로 써요. ;;  is becoming =>문법상 틀리진 않지만, 이번 주제는 to부정사예요: to become. ;;  to became =>to 뒤에는 동사원형 become을 써요."
+"2-5k2","2-5","ko","나는 너를 다시 만나서 기쁘다.","glad, see","I am glad to see you again.|I am glad to meet you again.|I am so glad to see you again.","glad to see|glad to meet","",""," glad seeing =>감정의 이유('~해서')는 glad to + 동사원형으로 써요. ;;  glad to saw =>to 뒤에는 동사원형 see를 써요. ;;  i glad =>glad는 형용사라 be동사가 필요해요: I am glad."
+"2-5k3","2-5","ko","우리는 앉을 의자가 필요하다.","need, chair, sit on","We need a chair to sit on.|We need chairs to sit on.|We need some chairs to sit on.","to sit on","",""," chair to sit =>의자 '위에' 앉으니 끝에 on을 붙여 to sit on으로 써요. ;;  chairs to sit =>의자 '위에' 앉으니 끝에 on을 붙여 to sit on으로 써요. ;;  sitting chair =>명사를 꾸밀 땐 명사 뒤에 to sit on을 써요."
+"2-5c1","2-5","cond","그는 영어를 배우기 위해 캐나다에 갔다.","learn, Canada","He went to Canada to learn English.|To learn English he went to Canada.","to learn","to부정사로 목적('~하기 위해')을 나타낼 것;learn, Canada를 쓸 것;7단어로 쓸 것","7"," for learn =>'~하기 위해'는 to + 동사원형이에요. for 뒤에는 명사가 와요. ;;  for learning =>'~하기 위해'는 to + 동사원형으로 써요: to learn. ;;  to learning =>to 뒤에는 동사원형 learn을 써요."
+"2-5c2","2-5","cond","나는 어디로 가야 할지 아직 정하지 못했다.","decide, where","I haven't decided where to go.|I couldn't decide where to go.","where to go","의문사 + to부정사를 쓸 것;decide를 쓸 것;6단어로 쓸 것 (줄임말은 한 단어)","6"," where go =>'어디로 갈지'는 where to go예요. ;;  where i go =>이번 문제는 의문사 + to부정사로 써요: where to go. ;;  where to going =>to 뒤에는 동사원형 go를 써요."
+"2-5c3","2-5","cond","그녀는 할 일이 많다.","a lot of, do","She has a lot of things to do.|She has a lot of work to do.|She has a lot of homework to do.","to do","to부정사가 명사를 꾸미게 쓸 것;a lot of를 쓸 것;8단어로 쓸 것","8"," things doing =>명사를 꾸밀 땐 명사 뒤에 to do를 써요. ;;  to do things =>'할 일'은 명사 뒤에 to do: things to do. ;;  she have =>주어 she는 한 사람이라 has를 써요."
+"2-11a1","2-11","arr","나는 부산에 사는 친구가 있다.","I / have / a friend / who / lives / in Busan","I have a friend who lives in Busan.","who lives","","",""
+"2-11a2","2-11","arr","이것은 내가 어제 산 책이다.","this is / the book / which / I / bought / yesterday","This is the book which I bought yesterday.","which i bought","","",""
+"2-11a3","2-11","arr","나는 꼬리가 긴 개를 봤다.","I / saw / a dog / whose / tail / was / long","I saw a dog whose tail was long.","whose tail","","",""
+"2-11f1","2-11","fix","나는 바이올린을 잘 켜는 소녀를 안다.","I know a girl which plays the violin well.","I know a girl who plays the violin well.|I know a girl that plays the violin well.","who plays|that plays","",""," girl which =>사람(a girl) 뒤에는 who나 that을 써요. ;;  who play =>a girl은 한 사람이라 plays로 써요."
+"2-11f2","2-11","fix","내가 만든 케이크는 맛있었다.","The cake that I made it was delicious.","The cake that I made was delicious.|The cake which I made was delicious.|The cake I made was delicious.","i made was","",""," made it =>관계대명사가 이미 the cake 자리를 대신하니까 it을 또 쓰지 않아요. ;;  who i made =>사물(the cake) 뒤에는 which나 that을 써요."
+"2-11f3","2-11","fix","옆집에 사는 남자는 의사이다.","The man who live next door is a doctor.","The man who lives next door is a doctor.|The man that lives next door is a doctor.","who lives|that lives","",""," who live =>who는 the man(한 사람)을 가리키니 동사도 lives로 써요. ;;  man which =>사람 뒤에는 who나 that을 써요."
+"2-11k1","2-11","ko","이것은 우리 아빠가 만든 의자이다.","chair, make, which","This is the chair which my dad made.|This is the chair that my dad made.|This is the chair my dad made.|This is the chair which my father made.|This is the chair that my father made.|This is the chair my father made.","dad made|father made","",""," made it =>관계대명사가 이미 the chair 자리를 대신하니까 it을 또 쓰지 않아요. ;;  chair who =>사물(chair) 뒤에는 which나 that을 써요. ;;  which made my dad =>관계대명사 뒤는 '주어 + 동사' 순서예요: which my dad made."
+"2-11k2","2-11","ko","나는 영어를 가르치는 선생님을 만났다.","meet, teach","I met a teacher who teaches English.|I met a teacher that teaches English.|I met the teacher who teaches English.|I met the teacher that teaches English.","who teaches|that teaches","",""," who teach =>a teacher는 한 사람이라 teaches로 써요. ;;  which teaches =>사람 뒤에는 who나 that을 써요. ;;  i meet =>'만났다'는 과거형 met이에요."
+"2-11k3","2-11","ko","아버지가 경찰관인 내 친구는 키가 크다.","whose, police officer","My friend whose father is a police officer is tall.|My friend whose dad is a police officer is tall.","whose father|whose dad","",""," who father =>'~의 아버지'처럼 '~의'를 나타낼 땐 whose를 써요. ;;  who's father =>who's는 who is의 줄임말이에요. '~의'는 whose예요. ;;  who his father =>'~의'는 whose 하나로 써요: whose father."
+"2-11c1","2-11","cond","나는 내가 잃어버렸던 열쇠를 찾았다.","find, lose, key","I found the key that I lost.|I found the keys that I lost.","that i lost","관계대명사 that을 쓸 것;find, lose, key를 쓸 것;7단어로 쓸 것","7"," lost it =>that이 이미 the key 자리를 대신하니까 it을 또 쓰지 않아요. ;;  i find =>'찾았다'는 과거형 found예요. ;;  that i lose =>'잃어버렸던' 것이니 과거형 lost를 써요."
+"2-11c2","2-11","cond","나는 창문이 큰 집에 살고 싶다.","whose, window","I want to live in a house whose windows are big.|I want to live in a house whose windows are large.","whose windows","관계대명사 whose를 쓸 것;want to를 쓸 것;11단어로 쓸 것","11"," which windows =>'집의 창문'처럼 '~의'는 whose를 써요. ;;  whose windows is =>windows는 여러 개라 are를 써요. ;;  whose window are =>창문 여러 개는 windows로 써요."
+"2-11c3","2-11","cond","공원에서 달리고 있는 그 소년은 내 남동생이다.","who, run","The boy who is running in the park is my brother.","who is running","관계대명사 who를 쓸 것;진행형(be + -ing)을 쓸 것;11단어로 쓸 것","11"," who running =>who 뒤에는 동사가 필요해요: who is running. ;;  who is runing =>run의 -ing형은 n을 하나 더 써서 running이에요. ;;  which is running =>사람(the boy) 뒤에는 who를 써요."
+
+</script>
+<script>
+/* ===== 중등 문법 쓰기 훈련: 화면·채점·기록 ===== */
+(function(){
+"use strict";
+
+/* ---------- 문제 표(CSV) 읽기 ---------- */
+function parseCSV(text){
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; }
+      else f+=c;
+    }else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=''; }
+    else if(c==='\n'){ row.push(f); rows.push(row); row=[]; f=''; }
+    else if(c!=='\r') f+=c;
+  }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  const head=rows.shift();
+  return rows.filter(r=>r.length>1).map(r=>{ const o={}; head.forEach((h,i)=>o[h]=(r[i]||'')); return o; });
+}
+const Q={};            // id -> 문제
+const BY_TOPIC={};     // 주제 id -> 문제 목록
+parseCSV(document.getElementById('bank').textContent.trim()).forEach(r=>{
+  const q={
+    id:r.id, topic:r.topic, type:r.type, ko:r.ko, given:r.given,
+    ans:r.answers.split('|').map(s=>s.trim()).filter(Boolean),
+    core:r.core.split('|').map(s=>s.trim().toLowerCase()).filter(Boolean),
+    cond:r.cond?r.cond.split(';').map(s=>s.trim()).filter(Boolean):[],
+    words:r.words?parseInt(r.words,10):0,
+    mis:r.mistakes?r.mistakes.split(';;').map(s=>{
+      const k=s.indexOf('=>'); if(k<0) return null;
+      return {p:s.slice(0,k).replace(/\s+/g,' ').toLowerCase(), m:s.slice(k+2).trim()};
+    }).filter(Boolean):[]
+  };
+  Q[q.id]=q; (BY_TOPIC[q.topic]=BY_TOPIC[q.topic]||[]).push(q);
+});
+const TP={}; TOPICS.forEach(t=>TP[t.id]=t);
+const tname=t=>'중'+t.g+' · '+t.no+'. '+t.nm;
+
+/* ---------- 채점 ---------- */
+const CONTR=[
+  [/\bcan't\b/g,'cannot'],[/\bcan not\b/g,'cannot'],[/\bwon't\b/g,'will not'],
+  [/\b(do|does|did|is|are|was|were|have|has|had|could|should|would|must|need)n't\b/g,'$1 not'],
+  [/\bi'm\b/g,'i am'],[/\b(you|we|they)'re\b/g,'$1 are'],
+  [/\b(i|you|we|they)'ve\b/g,'$1 have'],[/\b(i|you|he|she|it|we|they)'ll\b/g,'$1 will'],
+  [/\b(that|there|what|where)'s\b/g,'$1 is']
+];
+function normBase(s){
+  s=String(s||'').toLowerCase().replace(/[‘’ʼ`´]/g,"'").replace(/[“”]/g,'"');
+  s=s.replace(/[.,!?;:"()\[\]~…]/g,' ');
+  CONTR.forEach(([re,to])=>{ s=s.replace(re,to); });
+  return s.replace(/\s+/g,' ').trim();
+}
+/* he's / she's / it's 는 is일 수도 has일 수도 있어서 두 가지로 풀어 봄 */
+function normVariants(s){
+  const b=normBase(s);
+  if(!/\b(he|she|it)'s\b/.test(b)) return [b];
+  return [b.replace(/\b(he|she|it)'s\b/g,'$1 is'), b.replace(/\b(he|she|it)'s\b/g,'$1 has')];
+}
+const norm=s=>normVariants(s)[0];
+/* 단어 단위 비교 (같음·빠짐·더함) */
+function align(a,b){
+  const n=a.length,m=b.length,D=[];
+  for(let i=0;i<=n;i++){ D.push(new Array(m+1).fill(0)); D[i][0]=i; }
+  for(let j=0;j<=m;j++) D[0][j]=j;
+  for(let i=1;i<=n;i++) for(let j=1;j<=m;j++)
+    D[i][j]=Math.min(D[i-1][j]+1, D[i][j-1]+1, D[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  const ops=[]; let i=n,j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&a[i-1]===b[j-1]&&D[i][j]===D[i-1][j-1]){ ops.push(['=',a[i-1]]); i--; j--; }
+    else if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+1){ ops.push(['+',b[j-1]]); ops.push(['-',a[i-1]]); i--; j--; }
+    else if(i>0&&D[i][j]===D[i-1][j]+1){ ops.push(['-',a[i-1]]); i--; }
+    else { ops.push(['+',b[j-1]]); j--; }
+  }
+  return {d:D[n][m], ops:ops.reverse()};
+}
+const rawWords=s=>String(s||'').replace(/[.,!?;:"()]/g,' ').trim().split(/\s+/).filter(Boolean).length;
+
+function grade(q, raw, strict){
+  raw=String(raw||'').trim();
+  const res={score:0, notes:[], best:q.ans[0], ops:[]};
+  if(!raw){ res.notes.push('답을 쓰지 않았어요.'); return res; }
+  let best=null;
+  normVariants(raw).forEach(v=>{
+    const ut=v.split(' ');
+    q.ans.forEach(a=>{
+      const al=align(ut, norm(a).split(' '));
+      if(!best||al.d<best.al.d) best={v, a, al};
+    });
+  });
+  res.best=best.a; res.ops=best.al.ops;
+  const padded=' '+best.v+' ';
+  const coreOk=!q.core.length || q.core.some(c=>padded.includes(' '+c+' '));
+  const len=norm(best.a).split(' ').length;
+  if(best.al.d===0) res.score=2;
+  else if(coreOk && best.al.d<=(len>=10?3:2)) res.score=1;
+  else res.score=0;
+
+  // 미리 알아 둔 실수
+  const seen=new Set();
+  if(best.al.d>0) normVariants(raw).forEach(v=>{
+    const pv=' '+v+' ';
+    q.mis.forEach(x=>{ if(pv.includes(x.p) && !seen.has(x.m)){ seen.add(x.m); res.notes.push(x.m); } });
+  });
+  if(res.score<2 && !coreOk && q.core.length && !seen.size) res.notes.push('이번 문제의 핵심 표현이 빠졌거나 달라요: '+q.core.map(c=>'"'+c+'"').join(' 또는 '));
+  if(res.score<2 && !seen.size){
+    const t=TP[q.topic]; if(t&&t.tip) res.notes.push('기억해요: '+t.tip[0]);
+  }
+  // 조건: 단어 수
+  if(q.type==='cond' && q.words){
+    const w=rawWords(raw);
+    if(w!==q.words){ res.notes.push('단어 수 조건: '+q.words+'단어로 써야 하는데 '+w+'단어예요.'); if(res.score===2) res.score=1; }
+  }
+  // 대문자·마침표
+  if(q.type!=='arr'){
+    const capOk=/^[A-Z]/.test(raw), endOk=/[.?!]["']?$/.test(raw);
+    if(!capOk||!endOk){
+      const what=[!capOk?'문장 첫 글자는 대문자로':'', !endOk?'문장 끝에는 마침표나 물음표를':''].filter(Boolean).join(', ');
+      if(strict){ res.notes.push(what+' 써요. (시험처럼 엄격하게: 1점 감점)'); if(res.score===2) res.score=1; }
+      else res.notes.push(what+' 써요. (지금은 감점하지 않아요)');
+    }
+  }
+  return res;
+}
+
+/* ---------- 기록 ---------- */
+const KEY='midGrammarWrite.v1';
+let S={profiles:{}, cur:'', strict:false, grade:1};
+try{ const x=JSON.parse(localStorage.getItem(KEY)||'null'); if(x&&x.profiles) S=Object.assign(S,x); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function newProf(){ return {sessions:[], seen:{}, wrong:{}, claims:[], star:{}, best:{}}; }
+const P=()=>S.profiles[S.cur];
+function status(tid){
+  const p=P(); if(!BY_TOPIC[tid]) return ['soon','준비 중'];
+  if(p&&(p.star[tid]||0)>=2) return ['star','잘해요 ★'];
+  if(p&&p.sessions.some(s=>s.topic===tid)) return ['ing','연습 중'];
+  return ['none','안 해 봄'];
+}
+
+/* ---------- 화면 도구 ---------- */
+const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function topbar(){
+  return '<div class="top"><button class="logo" data-go="topics">✏️ 중등 문법 쓰기 훈련</button>'+
+    (S.cur?'<span class="who">'+esc(S.cur)+' <button class="btn sm" data-go="rec">내 기록</button></span>':'')+'</div>';
+}
+function kakaoCard(){
+  if(!window.IN_KAKAO) return '';
+  return '<div class="card" style="border:2px solid var(--warn)"><b>카톡 안에서 열렸어요</b>'+
+    '<p class="note" style="margin:6px 0 8px">카톡 안에서는 연습 기록이 사라질 수 있어요. <b>크롬이나 사파리</b>에서 열어 주세요.</p>'+
+    '<button class="btn primary" onclick="openOutside()">크롬·사파리로 열기</button>'+
+    '<p class="note" style="margin-top:8px">버튼이 안 되면: 화면 오른쪽 위(또는 아래)의 <b>⋯</b> 또는 <b>⋮</b> → <b>다른 브라우저로 열기</b></p></div>';
+}
+function render(html){ app.innerHTML=topbar()+kakaoCard()+html; window.scrollTo(0,0); }
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]'); if(!b) return;
+  const g=b.dataset.go;
+  if(g==='topics') (S.cur?showTopics():showHome());
+  else if(g==='rec') showRecords();
+});
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- 처음 화면 ---------- */
+function showHome(){
+  const names=Object.keys(S.profiles);
+  render('<div class="card"><h1>배운 문법으로<br>영어 문장을 직접 써 봐요</h1>'+
+    '<p class="lead">문법 주제를 하나 고르면 8문제를 풀어요. 쉬운 단어 배열부터 학교 서술형 같은 조건 맞춰 쓰기까지 차례로 나와요.</p>'+
+    '<label for="nick"><b>별명</b> <span class="note">(기록을 나눠 저장해요. 형제가 같이 써도 돼요)</span></label>'+
+    '<input type="text" id="nick" maxlength="12" placeholder="예: 민지" autocomplete="off" style="margin-top:6px">'+
+    '<div class="err" id="err"></div>'+
+    '<button class="btn primary wide" id="go">시작하기</button>'+
+    (names.length?'<h3>이 기기에 있는 별명</h3><div class="row">'+names.map(n=>'<button class="btn sm" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'')+
+    '</div><p class="foot">기록은 이 기기(브라우저)에만 저장돼요. 다른 곳으로 보내지 않아요.<br>문제는 모두 직접 만든 문장이에요.</p>');
+  const go=()=>{ const v=document.getElementById('nick').value.trim();
+    if(!v){ document.getElementById('err').textContent='별명을 입력해 주세요.'; return; }
+    if(!S.profiles[v]) S.profiles[v]=newProf(); S.cur=v; save(); showTopics(); };
+  document.getElementById('go').onclick=go;
+  document.getElementById('nick').onkeydown=e=>{ if(e.key==='Enter') go(); };
+  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ S.cur=b.dataset.n; save(); showTopics(); });
+}
+
+/* ---------- 문법 주제 고르기 ---------- */
+function showTopics(){
+  const g=S.grade||1;
+  const list=TOPICS.filter(t=>t.g===g);
+  render('<h2>문법 주제 고르기</h2>'+
+    '<p class="note">시중 중학 문법책(문제집) 순서예요. 학년은 안내일 뿐, 아무 주제나 골라도 돼요.</p>'+
+    '<div class="tabs">'+[1,2,3].map(x=>'<button data-g="'+x+'" class="'+(x===g?'on':'')+'">중'+x+'</button>').join('')+'</div>'+
+    '<div class="topics">'+list.map(t=>{
+      const [k,lb]=status(t.id);
+      return '<button class="tp'+(k==='soon'?' off':'')+'" data-t="'+t.id+'"'+(k==='soon'?' aria-disabled="true"':'')+'>'+
+        '<span class="no">'+t.no+'</span><span class="bd"><b>'+esc(t.nm)+'</b><small>'+esc(t.rg)+'</small>'+
+        (t.note?'<small>📘 '+esc(t.note)+'</small>':'')+'</span><span class="stt '+k+'">'+lb+'</span></button>';
+    }).join('')+'</div>');
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ S.grade=+b.dataset.g; save(); showTopics(); });
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ if(BY_TOPIC[b.dataset.t]) showIntro(b.dataset.t); });
+}
+
+/* ---------- 주제 첫 화면 ---------- */
+function showIntro(tid){
+  const t=TP[tid], p=P();
+  const best=p.best[tid];
+  render('<div class="card"><span class="pill">'+esc('중'+t.g+' · '+t.no+'번')+'</span>'+
+    '<h1 style="margin-top:8px">'+esc(t.nm)+'</h1><p class="lead">'+esc(t.rg)+'</p>'+
+    '<h3>30초 복습</h3><ul class="ex">'+t.tip.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    '<h3>예문</h3><ul class="ex">'+t.ex.map(x=>'<li class="en">'+esc(x)+'</li>').join('')+'</ul>'+
+    (best!=null?'<p class="note" style="margin-top:12px">지금까지 가장 높은 점수: '+best+'점 / 16점</p>':'')+
+    '<button class="btn primary wide" id="start" style="margin-top:8px">쓰기 시작 (8문제, 약 10분)</button>'+
+    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button></div>');
+  document.getElementById('start').onclick=()=>startSession(tid, pickQs(tid), 'normal');
+}
+function pickQs(tid){
+  const p=P(), out=[];
+  ['arr','fix','ko','cond'].forEach(ty=>{
+    const pool=shuffle(BY_TOPIC[tid].filter(q=>q.type===ty)).sort((a,b)=>(p.seen[a.id]||0)-(p.seen[b.id]||0));
+    out.push(...pool.slice(0,2));
+  });
+  return out;
+}
+
+/* ---------- 문제 풀기 ---------- */
+let R=null; // 진행 중인 연습
+function startSession(tid, qs, mode){
+  R={tid, mode, qs, i:0, items:[]};
+  showQ();
+}
+function showQ(){
+  const q=R.qs[R.i], t=TP[q.topic], n=R.qs.length;
+  let body='';
+  if(q.type==='arr'){
+    body='<p class="ko">'+esc(q.ko)+'</p><div class="slot en" id="slot"></div><div class="pool" id="pool">'+
+      shuffleChips(q).map((w,k)=>'<button class="chip" data-k="'+k+'">'+esc(w)+'</button>').join('')+'</div>'+
+      '<button class="btn sm" id="clr">처음부터 다시 놓기</button>';
+  }else{
+    if(q.type==='fix') body='<p class="note" style="margin:0">틀린 문장</p><div class="given bad en">'+esc(q.given)+'</div><p class="hintw">뜻: '+esc(q.ko)+'</p>';
+    else body='<p class="ko">'+esc(q.ko)+'</p>'+(q.given?'<p class="hintw">힌트 단어: <b>'+esc(q.given)+'</b></p>':'');
+    if(q.type==='cond') body+='<ul class="conds">'+q.cond.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>';
+    body+='<textarea id="ans" class="en" rows="3" placeholder="영어 문장을 쓰세요" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="내 답"></textarea>';
+  }
+  render('<div class="card"><div class="qmeta"><span class="pill">'+TYPE_NM[q.type]+'</span><span>'+(R.i+1)+' / '+n+'</span></div>'+
+    '<div class="bar"><i style="width:'+Math.round(R.i/n*100)+'%"></i></div>'+
+    (R.mode==='retry'?'<p class="note" style="margin-bottom:6px">'+esc(tname(t))+'</p>':'')+
+    '<p class="note">'+TYPE_HOW[q.type]+'</p>'+body+
+    '<div id="fbx"></div><button class="btn primary wide" id="chk" style="margin-top:12px">확인</button></div>'+
+    '<button class="btn ghost wide" id="quit">그만하고 주제 목록으로</button>');
+  if(q.type==='arr') wireChips();
+  else{ const ta=document.getElementById('ans'); ta.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); document.getElementById('chk').click(); } }; }
+  document.getElementById('chk').onclick=check;
+  document.getElementById('quit').onclick=()=>{ if(!R.items.length||confirm('지금까지 푼 문제는 저장되지 않아요. 그만할까요?')){ R=null; showTopics(); } };
+}
+function shuffleChips(q){
+  const ws=q.given.split('/').map(s=>s.trim()).filter(Boolean);
+  let s=shuffle(ws), tries=0;
+  while(s.join(' ')===ws.join(' ') && tries++<10) s=shuffle(ws);
+  R.chips=s; R.order=[];
+  return s;
+}
+function wireChips(){
+  const slot=document.getElementById('slot'), pool=document.getElementById('pool');
+  const draw=()=>{
+    slot.innerHTML=R.order.map((k,idx)=>'<button class="chip" data-s="'+idx+'">'+esc(R.chips[k])+'</button>').join('');
+    pool.querySelectorAll('.chip').forEach(b=>b.classList.toggle('used', R.order.includes(+b.dataset.k)));
+    slot.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ if(R.locked) return; R.order.splice(+b.dataset.s,1); draw(); });
+  };
+  pool.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ if(R.locked) return; const k=+b.dataset.k; if(!R.order.includes(k)){ R.order.push(k); draw(); } });
+  document.getElementById('clr').onclick=()=>{ if(R.locked) return; R.order=[]; draw(); };
+  R.locked=false; draw();
+}
+function arrText(q){
+  let s=R.order.map(k=>R.chips[k]).join(' ');
+  if(!s) return '';
+  s=s.charAt(0).toUpperCase()+s.slice(1);
+  const end=(q.ans[0].match(/[.?!]$/)||['.'])[0];
+  return s+end;
+}
+function check(){
+  const q=R.qs[R.i], btn=document.getElementById('chk');
+  if(btn.dataset.next){ R.i++; if(R.i<R.qs.length) showQ(); else finish(); return; }
+  let raw;
+  if(q.type==='arr'){
+    if(R.order.length<R.chips.length){ if(!confirm('아직 놓지 않은 카드가 있어요. 이대로 확인할까요?')) return; }
+    raw=arrText(q); R.locked=true;
+  }else{
+    const ta=document.getElementById('ans'); raw=ta.value.trim();
+    if(!raw){ ta.focus(); ta.placeholder='먼저 영어 문장을 써 주세요'; return; }
+    ta.readOnly=true;
+  }
+  const g=grade(q, raw, S.strict);
+  R.items.push({id:q.id, a:raw, p:g.score});
+  showFeedback(q, raw, g);
+  btn.textContent=R.i+1<R.qs.length?'다음 문제':'결과 보기'; btn.dataset.next='1';
+}
+function diffHTML(ops){
+  return ops.map(([o,w])=>o==='='?esc(w):o==='-'?'<span class="d-del">'+esc(w)+'</span>':'<span class="d-add">'+esc(w)+'</span>').join(' ');
+}
+function showFeedback(q, raw, g){
+  const head=g.score===2?'⭕ 정답이에요 (2점)':g.score===1?'🔺 거의 맞았어요 (1점)':'✖ 다시 볼까요 (0점)';
+  let h='<div class="fb s'+g.score+'"><h3>'+head+'</h3>';
+  if(g.score<2){
+    h+='<div class="lbl">내 답</div><div class="en">'+esc(raw)+'</div>';
+    h+='<div class="lbl">고쳐 보면 <span style="font-weight:400">(지울 곳은 줄, 넣을 곳은 굵게)</span></div><div class="en">'+diffHTML(g.ops)+'</div>';
+  }
+  h+='<div class="lbl">'+(g.score<2?'정답':'정답 문장')+'</div><div class="en">'+esc(g.score===2?raw:g.best)+'</div>';
+  const others=q.ans.filter(a=>a!==g.best && a!==raw);
+  if(others.length) h+='<div class="lbl">이렇게 써도 맞아요</div><div class="en">'+others.map(esc).join('<br>')+'</div>';
+  if(g.notes.length) h+='<div class="lbl">고칠 점</div><ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
+  if(g.score<2 && q.type!=='arr') h+='<div class="claim"><button class="btn sm" id="claim">제 답도 맞는 것 같아요</button></div>';
+  h+='</div>';
+  document.getElementById('fbx').innerHTML=h;
+  const c=document.getElementById('claim');
+  if(c) c.onclick=()=>{ P().claims.push({id:q.id, a:raw, t:Date.now()}); save(); c.outerHTML='<span>기록해 두었어요. \'내 기록\'에 모아 두니 선생님이나 부모님께 확인받아 보세요.</span>'; };
+}
+
+/* ---------- 결과 ---------- */
+function finish(){
+  const p=P(), max=R.qs.length*2, score=R.items.reduce((s,x)=>s+x.p,0);
+  R.items.forEach(x=>{
+    p.seen[x.id]=(p.seen[x.id]||0)+1;
+    if(x.p<2) p.wrong[x.id]={a:x.a, t:Date.now()}; else delete p.wrong[x.id];
+  });
+  p.sessions.push({t:Date.now(), topic:R.tid, mode:R.mode, score, max, items:R.items});
+  if(R.mode==='normal'){
+    p.best[R.tid]=Math.max(p.best[R.tid]||0, score);
+    if(score>=13) p.star[R.tid]=(p.star[R.tid]||0)+1;
+  }
+  save();
+  const wrongIds=R.items.filter(x=>x.p<2).map(x=>x.id);
+  const t=TP[R.tid];
+  const msg=score===max?'모두 맞혔어요! 👏':score>=max*0.8?'아주 잘했어요!':score>=max*0.5?'절반 넘게 맞혔어요. 고칠 점만 다시 보면 돼요.':'틀린 문장을 다시 써 보면 금방 늘어요.';
+  const starNow=R.mode==='normal'&&(p.star[R.tid]||0)>=2;
+  render('<div class="card"><p class="note" style="margin:0">'+(R.mode==='retry'?'다시 볼 문장':esc(tname(t)))+'</p>'+
+    '<div class="big">'+score+' <small>/ '+max+'점</small></div><p style="margin-top:6px">'+msg+'</p>'+
+    (R.mode==='normal'?'<p class="note">'+(starNow?'이 주제는 \'잘해요 ★\'를 받았어요.':'16점 중 13점 이상을 2번 받으면 \'잘해요 ★\'가 돼요. (지금 '+(p.star[R.tid]||0)+'번)')+'</p>':'')+
+    '<ul class="rl">'+R.items.map(x=>{ const q=Q[x.id];
+      return '<li><span class="pt p'+x.p+'">'+x.p+'점</span><div><small>'+TYPE_NM[q.type]+' · '+esc(q.ko)+'</small><div class="en">'+esc(x.a)+'</div>'+
+        (x.p<2?'<small>정답: <span class="en">'+esc(q.ans[0])+'</span></small>':'')+'</div></li>'; }).join('')+'</ul>'+
+    (wrongIds.length?'<button class="btn primary wide" id="redo" style="margin-top:12px">틀린 것만 다시 쓰기 ('+wrongIds.length+'문제)</button>':'')+
+    (R.mode==='normal'?'<button class="btn wide" id="again" style="margin-top:8px">이 주제 다시 연습</button>':'')+
+    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button></div>');
+  const tid=R.tid, mode=R.mode;
+  const rd=document.getElementById('redo'); if(rd) rd.onclick=()=>startSession(tid, wrongIds.map(id=>Q[id]), 'retry');
+  const ag=document.getElementById('again'); if(ag) ag.onclick=()=>startSession(tid, pickQs(tid), 'normal');
+}
+
+/* ---------- 내 기록 ---------- */
+function fmt(t){ const d=new Date(t); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function showRecords(){
+  const p=P(); if(!p){ showHome(); return; }
+  const done=TOPICS.filter(t=>p.best[t.id]!=null);
+  const wrong=Object.keys(p.wrong).filter(id=>Q[id]).sort((a,b)=>p.wrong[b].t-p.wrong[a].t);
+  const stars=TOPICS.filter(t=>(p.star[t.id]||0)>=2).length;
+  const recent=p.sessions.slice(-10).reverse();
+  render('<h2>'+esc(S.cur)+'의 기록</h2>'+
+    '<div class="kv"><div>연습한 횟수<b>'+p.sessions.length+'번</b></div><div>잘해요 ★ 주제<b>'+stars+'개</b></div></div>'+
+    '<div class="card"><h3 style="margin-top:0">다시 볼 문장 ('+wrong.length+'개)</h3>'+
+    (wrong.length?'<p class="note">틀렸거나 1점 받은 문장이 모여요. 다시 써서 2점을 받으면 빠져요.</p><ul class="rl">'+wrong.slice(0,8).map(id=>{ const q=Q[id];
+      return '<li><div><small>'+esc(tname(TP[q.topic]))+' · '+esc(q.ko)+'</small><div class="en">'+esc(p.wrong[id].a)+'</div></div></li>'; }).join('')+'</ul>'+
+      '<button class="btn primary wide" id="rw" style="margin-top:10px">다시 써 보기 ('+Math.min(8,wrong.length)+'문제)</button>'
+      :'<p class="note">아직 없어요.</p>')+'</div>'+
+    '<div class="card"><h3 style="margin-top:0">주제별 최고 점수</h3>'+
+    (done.length?'<ul class="rl">'+done.map(t=>{ const [k,lb]=status(t.id); return '<li><span class="pt '+(k==='star'?'p2':'p1')+'">'+p.best[t.id]+'/16</span><div>'+esc(tname(t))+'<small>'+lb+'</small></div></li>'; }).join('')+'</ul>':'<p class="note">아직 연습한 주제가 없어요.</p>')+'</div>'+
+    '<div class="card"><h3 style="margin-top:0">최근 연습</h3>'+
+    (recent.length?'<ul class="rl">'+recent.map(s=>'<li><span class="pt p1">'+s.score+'/'+s.max+'</span><div>'+(s.mode==='retry'?'다시 볼 문장':esc(tname(TP[s.topic])))+'<small>'+fmt(s.t)+'</small></div></li>').join('')+'</ul>':'<p class="note">아직 없어요.</p>')+'</div>'+
+    (p.claims.length?'<div class="card"><h3 style="margin-top:0">"제 답도 맞는 것 같아요" ('+p.claims.length+'개)</h3><p class="note">선생님이나 부모님이 확인해 주세요. 맞는 답이면 다음 버전에서 정답 목록에 넣을게요.</p><ul class="rl">'+
+      p.claims.slice(-10).reverse().map(c=>{ const q=Q[c.id]; return q?'<li><div><small>'+esc(q.ko)+'</small><div class="en">'+esc(c.a)+'</div><small>정답 예: <span class="en">'+esc(q.ans[0])+'</span></small></div></li>':''; }).join('')+'</ul></div>':'')+
+    '<div class="card"><h3 style="margin-top:0">설정</h3>'+
+    '<label class="sw"><span><b>시험처럼 엄격하게</b><br><span class="note">켜면 문장 첫 글자 대문자와 마침표가 없을 때 1점을 깎아요.</span></span><input type="checkbox" id="strict"'+(S.strict?' checked':'')+'></label>'+
+    '<h3>기록 옮기기</h3><p class="note">다른 기기로 옮기거나 선생님께 보여 줄 때 기록 파일을 써요.</p>'+
+    '<div class="row"><button class="btn sm" id="exp">기록 파일로 내보내기</button><button class="btn sm" id="imp">기록 파일 불러오기</button><input type="file" id="impf" accept=".json,application/json" hidden></div>'+
+    '<div class="err" id="ierr"></div>'+
+    '<h3>별명 바꾸기</h3><div class="row"><button class="btn sm" id="sw">다른 별명으로 쓰기</button></div></div>'+
+    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+  const rw=document.getElementById('rw'); if(rw) rw.onclick=()=>startSession(null, wrong.slice(0,8).map(id=>Q[id]), 'retry');
+  document.getElementById('strict').onchange=e=>{ S.strict=e.target.checked; save(); };
+  document.getElementById('sw').onclick=()=>{ S.cur=''; save(); showHome(); };
+  document.getElementById('exp').onclick=()=>{
+    const blob=new Blob([JSON.stringify({app:'midGrammarWrite',v:1,profiles:S.profiles},null,1)],{type:'application/json'});
+    const a=document.createElement('a'); const d=new Date();
+    a.href=URL.createObjectURL(blob); a.download='문법쓰기기록_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+  };
+  const f=document.getElementById('impf');
+  document.getElementById('imp').onclick=()=>f.click();
+  f.onchange=()=>{
+    const file=f.files[0]; if(!file) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const x=JSON.parse(rd.result);
+        if(!x||x.app!=='midGrammarWrite'||!x.profiles) throw 0;
+        const names=Object.keys(x.profiles);
+        if(!confirm('별명 '+names.join(', ')+'의 기록을 불러올까요? 같은 별명이 이 기기에 있으면 불러온 기록으로 바뀌어요.')) return;
+        names.forEach(n=>{ S.profiles[n]=Object.assign(newProf(), x.profiles[n]); });
+        if(!S.profiles[S.cur]) S.cur=names[0];
+        save(); showRecords();
+      }catch(e){ document.getElementById('ierr').textContent='이 앱의 기록 파일이 아니에요.'; }
+    };
+    rd.readAsText(file);
+  };
+}
+
+/* 시험용: 채점 함수를 밖에서 확인할 수 있게 */
+window.__gw={grade, norm, Q, BY_TOPIC, TOPICS};
+
+if(S.cur&&S.profiles[S.cur]) showTopics(); else showHome();
+})();
+
+</script>
+</body>
+</html>
