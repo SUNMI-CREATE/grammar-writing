@@ -166,7 +166,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand)}
 <div class="wrap" id="app"></div>
 <script>
 /* ===== 문법 주제 36개 (시중 문법책 순서: 천일문 중등 Grammar L1~3 뼈대, Grammar Inside·해커스·마더텅으로 다듬음) =====
-   id: "학년-번호". tip/ex는 주제 첫 화면의 30초 복습. 문제가 있는 주제만 tip을 채움.
+   id: "학년-번호". tip/ex는 주제 첫 화면의 30초 복습.
    note: 출판사마다 학년이 갈리는 주제 표시 */
 const TOPICS = [
   {id:"1-1",g:1,no:1,nm:"be동사",rg:"am/is/are, was/were, 부정·의문",
@@ -175,50 +175,110 @@ const TOPICS = [
   {id:"1-2",g:1,no:2,nm:"일반동사",rg:"현재(3인칭 -s)·과거(-ed, 불규칙), 부정·의문",
    tip:["주어가 he·she·it 같은 하나면, 현재형 동사에 -s나 -es를 붙여요.","과거는 -ed를 붙이거나 불규칙형(went, bought)을 써요.","부정문·의문문은 do/does/did를 쓰고, 그 뒤 동사는 원형으로 써요."],
    ex:["My brother plays soccer every day.","Did you finish your homework?"]},
-  {id:"1-3",g:1,no:3,nm:"현재진행·미래",rg:"be + -ing, will, be going to"},
-  {id:"1-4",g:1,no:4,nm:"조동사",rg:"can, may, must, have to, should"},
-  {id:"1-5",g:1,no:5,nm:"명사·관사",rg:"셀 수 있는/없는 명사, a/an/the"},
-  {id:"1-6",g:1,no:6,nm:"대명사",rg:"인칭·지시·재귀대명사, 비인칭 it"},
-  {id:"1-7",g:1,no:7,nm:"형용사·부사·비교",rg:"꾸미는 말, -er/-est, as ~ as"},
-  {id:"1-8",g:1,no:8,nm:"문장의 종류",rg:"명령문·제안문·감탄문, 의문사, 부가의문문"},
-  {id:"1-9",g:1,no:9,nm:"문장의 형식",rg:"감각동사 + 형용사, give(주다)·make(만들다)"},
-  {id:"1-10",g:1,no:10,nm:"to부정사·동명사",rg:"~하는 것, ~하기 위해, -ing"},
-  {id:"1-11",g:1,no:11,nm:"전치사",rg:"시간·장소 전치사"},
-  {id:"1-12",g:1,no:12,nm:"접속사",rg:"and/but/or, when, because, that"},
+  {id:"1-3",g:1,no:3,nm:"현재진행·미래",rg:"be + -ing, will, be going to",
+   tip:["현재진행은 be + -ing로 '~하고 있다'예요. 과거진행은 was/were + -ing예요.","미래는 will + 동사원형, 또는 be going to + 동사원형으로 써요.","-ing를 만들 때 모양이 바뀌는 동사를 조심해요: make → making, swim → swimming, lie → lying."],
+   ex:["She is reading a book now.","I am going to visit my grandma."]},
+  {id:"1-4",g:1,no:4,nm:"조동사",rg:"can, may, must, have to, should",
+   tip:["조동사(can, may, must, should) 뒤에는 늘 동사원형을 써요. 주어가 he여도 -s를 붙이지 않아요.","can은 '~할 수 있다', must·have to는 '~해야 한다', should는 '~하는 게 좋다', may는 '~해도 된다'예요.","부정은 조동사 뒤에 not을 붙여요. don't have to는 '~할 필요 없다'로, must not(~하면 안 된다)과 뜻이 달라요."],
+   ex:["You should wear a helmet.","Can you help me?"]},
+  {id:"1-5",g:1,no:5,nm:"명사·관사",rg:"셀 수 있는/없는 명사, a/an/the",
+   tip:["셀 수 있는 명사가 하나면 a/an, 여럿이면 -s/-es를 붙여요. 모음 소리로 시작하면 an이에요(an apple, an hour).","water, bread, money 같은 셀 수 없는 명사는 a나 -s를 붙이지 않아요. a glass of water처럼 단위로 세요.","child → children, woman → women, tooth → teeth처럼 모양이 바뀌는 복수형도 있어요."],
+   ex:["I need a glass of water.","She ate an apple and two bananas."]},
+  {id:"1-6",g:1,no:6,nm:"대명사",rg:"인칭·지시·재귀대명사, 비인칭 it",
+   tip:["주어 자리는 I·he·she·they, 목적어 자리는 me·him·her·them, '~의 것'은 mine·his·hers·theirs예요.","재귀대명사(myself, himself, themselves)는 '자기 자신'이에요.","날씨·시간·거리를 말할 때는 뜻 없는 주어 it을 써요: It is cold. It is 3 o'clock."],
+   ex:["It is cold today.","He looked at himself in the mirror."]},
+  {id:"1-7",g:1,no:7,nm:"형용사·부사·비교",rg:"꾸미는 말, -er/-est, as ~ as",
+   tip:["형용사는 명사를 꾸미거나 be동사 뒤에서 상태를 말해요. 부사는 동사를 꾸미고, 흔히 형용사에 -ly를 붙여요.","비교급은 -er than(taller than), 긴 단어는 more ~ than(more difficult than)이에요. as ~ as는 '~만큼 …한'이에요.","최상급은 the -est(the tallest), 긴 단어는 the most ~예요. good - better - best처럼 불규칙도 있어요."],
+   ex:["This bag is lighter than that one.","He runs the fastest in my class."]},
+  {id:"1-8",g:1,no:8,nm:"문장의 종류",rg:"명령문·제안문·감탄문, 의문사, 부가의문문",
+   tip:["명령문은 동사원형으로 시작해요. 부정은 Don't로 시작하고, '~하자'는 Let's + 동사원형이에요.","감탄문은 What a + 형용사 + 명사 (+ 주어 + 동사)!, How + 형용사 (+ 주어 + 동사)!예요.","부가의문문은 앞이 긍정이면 부정으로 붙여요: You are tired, aren't you?"],
+   ex:["What a beautiful day it is!","Let's go to the park."]},
+  {id:"1-9",g:1,no:9,nm:"문장의 형식",rg:"감각동사 + 형용사, give(주다)·make(만들다)",
+   tip:["look, feel, sound, taste, smell 같은 감각동사 뒤에는 형용사를 써요: You look happy. (happily ×)","give, show, send, tell은 '사람 + 물건' 순서로 써요. 순서를 바꾸면 to를 넣어요: gave a present to me.","make, buy, cook은 순서를 바꿀 때 for를 써요: He made a cake for me."],
+   ex:["She gave me a present.","This soup tastes good."]},
+  {id:"1-10",g:1,no:10,nm:"to부정사·동명사",rg:"~하는 것, ~하기 위해, -ing",
+   tip:["to부정사(to + 동사원형)는 '~하는 것', '~하기 위해'의 뜻으로 써요.","동명사(동사 + -ing)는 '~하는 것'으로 주어나 목적어 자리에 와요: Swimming is fun.","want, hope, plan 뒤에는 to부정사, enjoy, finish, mind 뒤에는 동명사를 써요."],
+   ex:["I want to be a singer.","I enjoy playing the piano."]},
+  {id:"1-11",g:1,no:11,nm:"전치사",rg:"시간·장소 전치사",
+   tip:["시간: at + 시각(at 3), on + 요일·날짜(on Monday), in + 월·연도·계절(in May, in summer).","장소: at + 한 지점(at the bus stop), in + 공간 안(in the room), on + 표면 위(on the desk).","for + 기간(for two hours), during + 일·행사(during the movie)예요."],
+   ex:["We meet at 3 on Monday.","The cat is under the table."]},
+  {id:"1-12",g:1,no:12,nm:"접속사",rg:"and/but/or, when, because, that",
+   tip:["and(그리고), but(하지만), or(또는), so(그래서)는 같은 자격의 말을 이어요.","when(~할 때), because(~ 때문에), if(만약 ~하면) 뒤에는 '주어 + 동사'가 와요. if 뒤에는 미래 일도 현재형으로 써요.","that은 '~라는 것'으로 think, know, hope 뒤에서 생각의 내용을 이어요."],
+   ex:["I stayed home because it was raining.","I think that she is kind."]},
 
-  {id:"2-1",g:2,no:1,nm:"문장의 형식",rg:"want + 사람 + to, make + 사람 + 형용사"},
+  {id:"2-1",g:2,no:1,nm:"문장의 형식",rg:"want + 사람 + to, make + 사람 + 형용사",
+   tip:["want, ask, tell + 사람 + to부정사: '사람이 ~하기를 원하다 / 부탁하다 / 말하다'예요.","make, keep, find + 목적어 + 형용사: '~을 …하게 만들다 / 유지하다 / …라고 알게 되다'예요.","call, name + 목적어 + 명사: '~을 …라고 부르다 / 이름 짓다'예요."],
+   ex:["My mom wants me to read more.","The song made me sad."]},
   {id:"2-2",g:2,no:2,nm:"시제 (현재완료)",rg:"현재완료: 경험·계속·완료·결과",
    tip:["현재완료는 have/has + p.p.예요. 과거에 시작한 일이 지금과 이어질 때 써요.","'~한 적 있다(경험)', '~해 왔다(계속)', '막 ~했다(완료)', '~해 버렸다(결과)'의 뜻이에요.","기간은 for(5년 동안), 시작 시점은 since(2020년부터)로 써요. yesterday·ago처럼 지난 때를 콕 집는 말과는 같이 쓰지 않아요."],
    ex:["I have lived here for five years.","Have you ever been to Jeju Island?"]},
-  {id:"2-3",g:2,no:3,nm:"조동사",rg:"would like to, had better, used to"},
+  {id:"2-3",g:2,no:3,nm:"조동사",rg:"would like to, had better, used to",
+   tip:["would like to + 동사원형은 '~하고 싶다'의 공손한 말이에요.","had better + 동사원형은 '~하는 게 낫다'예요. 부정은 had better not이에요.","used to + 동사원형은 '(예전에) ~하곤 했다, ~였다'예요. 지금은 아니라는 뜻이 담겨 있어요."],
+   ex:["You had better go to bed early.","I used to live in Daegu."]},
   {id:"2-4",g:2,no:4,nm:"수동태",rg:"be + p.p., by ~, 조동사 수동태",note:"책에 따라 중1에서 배우기도 해요",
    tip:["수동태는 be + p.p.이고 '~되다, ~받다'라는 뜻이에요.","누가 했는지는 by ~로 써요. 중요하지 않으면 빼도 돼요.","시제는 be동사로 나타내요(is/was/will be). 조동사 뒤에는 be + p.p.를 써요(must be cleaned)."],
    ex:["This song was written by my sister.","The room must be cleaned every day."]},
   {id:"2-5",g:2,no:5,nm:"to부정사",rg:"명사·형용사·부사 쓰임, 의문사 + to",
    tip:["to부정사는 to + 동사원형이에요. to 뒤에 -ing나 과거형을 쓰지 않아요.","쓰임은 세 가지예요: '~하는 것'(명사), 명사 뒤에서 '~할'(형용사), '~하기 위해, ~해서'(부사).","의문사 + to: what to do(무엇을 할지), how to swim(수영하는 법), where to go(어디로 갈지)."],
    ex:["I went to the store to buy milk.","I don't know what to say."]},
-  {id:"2-6",g:2,no:6,nm:"동명사",rg:"주어·목적어, 동명사만 받는 동사"},
-  {id:"2-7",g:2,no:7,nm:"분사",rg:"-ing / p.p.로 명사 꾸미기, 감정 분사"},
-  {id:"2-8",g:2,no:8,nm:"대명사·형용사·부사",rg:"one/another/the other, 수량 표현"},
-  {id:"2-9",g:2,no:9,nm:"비교",rg:"비교급 강조, the 비교급, the 비교급"},
-  {id:"2-10",g:2,no:10,nm:"접속사",rg:"if, although, so ~ that, both A and B"},
+  {id:"2-6",g:2,no:6,nm:"동명사",rg:"주어·목적어, 동명사만 받는 동사",
+   tip:["동명사(-ing)가 주어면 하나로 보아 단수 동사를 써요: Reading books is fun.","enjoy, finish, mind, give up, keep 뒤에는 동명사만 와요.","전치사 뒤에 동사가 오면 동명사를 써요: I'm good at swimming. Thank you for helping me."],
+   ex:["I enjoy taking pictures.","She is good at drawing."]},
+  {id:"2-7",g:2,no:7,nm:"분사",rg:"-ing / p.p.로 명사 꾸미기, 감정 분사",
+   tip:["현재분사(-ing)는 '~하는, ~하고 있는', 과거분사(p.p.)는 '~된, ~당한'이라는 뜻으로 명사를 꾸며요.","분사 하나면 명사 앞(a sleeping baby), 다른 말이 붙으면 명사 뒤(a baby sleeping on the bed)에 써요.","감정을 주는 쪽은 -ing(The movie was boring), 감정을 느끼는 사람은 p.p.(I was bored)예요."],
+   ex:["Look at the sleeping baby.","I was surprised at the news."]},
+  {id:"2-8",g:2,no:8,nm:"대명사·형용사·부사",rg:"one/another/the other, 수량 표현",
+   tip:["둘 중 하나는 one, 나머지 하나는 the other예요. 셋이면 one, another, the other 순서예요.","many + 셀 수 있는 명사, much + 셀 수 없는 명사, a lot of는 둘 다 써요.","a few / a little은 '조금 있는', few / little은 '거의 없는'이에요. few는 셀 수 있는 명사, little은 셀 수 없는 명사에 써요."],
+   ex:["I have two pens. One is red, and the other is blue.","There is a little milk in the glass."]},
+  {id:"2-9",g:2,no:9,nm:"비교",rg:"비교급 강조, the 비교급, the 비교급",
+   tip:["비교급을 강조할 때는 much, even, far, a lot을 앞에 써요. very는 쓰지 않아요.","the 비교급, the 비교급: '~할수록 더 …하다'예요.","비교급 and 비교급: '점점 더 ~한'이에요: colder and colder, more and more difficult."],
+   ex:["The more you read, the more you learn.","This bag is much heavier than that one."]},
+  {id:"2-10",g:2,no:10,nm:"접속사",rg:"if, although, so ~ that, both A and B",
+   tip:["although(비록 ~이지만), unless(~하지 않으면), while(~하는 동안) 뒤에는 '주어 + 동사'가 와요. although와 but은 함께 쓰지 않아요.","so ~ that …은 '너무 ~해서 …하다'예요.","both A and B(A와 B 둘 다), either A or B(A나 B 중 하나), not only A but also B(A뿐 아니라 B도)."],
+   ex:["The box was so heavy that I couldn't lift it.","Although it was raining, we played soccer."]},
   {id:"2-11",g:2,no:11,nm:"관계대명사",rg:"who, which, that, whose",
    tip:["관계대명사는 명사 뒤에 설명을 붙일 때 써요.","사람 뒤에는 who, 사물·동물 뒤에는 which, 둘 다 that을 쓸 수 있어요. '~의'는 whose예요.","관계대명사가 앞 명사를 대신하니까, 뒤 문장에서 그 명사(it, him)를 또 쓰지 않아요."],
    ex:["I have a friend who lives in Busan.","This is the book which I bought yesterday."]},
-  {id:"2-12",g:2,no:12,nm:"가정법 (기본)",rg:"If + 과거, would + 동사원형"},
+  {id:"2-12",g:2,no:12,nm:"가정법 (기본)",rg:"If + 과거, would + 동사원형",
+   tip:["가정법 과거는 지금 사실과 반대되는 상상이에요: If + 주어 + 과거형, 주어 + would/could + 동사원형.","be동사는 주어와 관계없이 were를 써요: If I were you, …","단순 조건(If it rains tomorrow, I will stay home)과 구별해요. 가정법은 '실제로는 아니지만'의 뜻이에요."],
+   ex:["If I had wings, I would fly to you.","If I were you, I would tell the truth."]},
 
-  {id:"3-1",g:3,no:1,nm:"완료시제",rg:"현재완료 진행, 과거완료"},
-  {id:"3-2",g:3,no:2,nm:"조동사",rg:"조동사 + have p.p."},
-  {id:"3-3",g:3,no:3,nm:"수동태",rg:"4·5형식 수동태, 구동사 수동태"},
-  {id:"3-4",g:3,no:4,nm:"부정사",rg:"의미상 주어, too ~ to, enough to, 가주어 it"},
-  {id:"3-5",g:3,no:5,nm:"분사",rg:"분사구문"},
-  {id:"3-6",g:3,no:6,nm:"동명사",rg:"의미상 주어, 동명사 관용 표현"},
-  {id:"3-7",g:3,no:7,nm:"비교",rg:"원급·비교급으로 최상급 뜻 쓰기"},
-  {id:"3-8",g:3,no:8,nm:"접속사",rg:"간접의문문, 상관접속사"},
-  {id:"3-9",g:3,no:9,nm:"관계사",rg:"what, 관계부사, 계속적 용법"},
-  {id:"3-10",g:3,no:10,nm:"가정법",rg:"가정법 과거완료, I wish, as if"},
-  {id:"3-11",g:3,no:11,nm:"일치·화법",rg:"시제 일치, 전하는 말"},
-  {id:"3-12",g:3,no:12,nm:"특수구문",rg:"강조, 도치, 생략"}
+  {id:"3-1",g:3,no:1,nm:"완료시제",rg:"현재완료 진행, 과거완료",
+   tip:["현재완료 진행(have been -ing)은 과거부터 지금까지 '계속 ~하고 있다'예요.","과거완료(had p.p.)는 과거 어느 때보다 '더 먼저' 일어난 일이에요.","과거의 두 일 중 먼저 일어난 쪽을 had p.p.로, 나중 일은 과거형으로 써요."],
+   ex:["When I arrived, the movie had started.","It has been raining since this morning."]},
+  {id:"3-2",g:3,no:2,nm:"조동사",rg:"조동사 + have p.p.",
+   tip:["should have p.p.: '~했어야 했는데 (안 했다)' 하는 후회예요.","must have p.p.: '~했음이 틀림없다', can't have p.p.: '~했을 리가 없다'예요.","may/might have p.p.: '~했을지도 모른다'예요. 모두 지난 일에 대한 말이에요."],
+   ex:["You should have told me earlier.","He must have been tired."]},
+  {id:"3-3",g:3,no:3,nm:"수동태",rg:"4·5형식 수동태, 구동사 수동태",
+   tip:["4형식 수동태: 사람이 주어(I was given a book), 또는 물건이 주어(A book was given to me)예요.","make의 수동태에서는 동사원형을 to부정사로 바꿔요: I was made to wait.","구동사는 한 덩어리로 써요: was taken care of by. be interested in, be covered with처럼 by 대신 다른 전치사를 쓰는 표현도 있어요."],
+   ex:["I was made to wait for an hour.","The mountain is covered with snow."]},
+  {id:"3-4",g:3,no:4,nm:"부정사",rg:"의미상 주어, too ~ to, enough to, 가주어 it",
+   tip:["가주어 it: 긴 to부정사 주어 대신 It을 쓰고 뒤로 보내요. 의미상 주어는 for + 사람이에요: It is hard for me to wake up early.","사람의 성격을 말할 땐 of + 사람이에요: It is kind of you to help me.","too ~ to …: '너무 ~해서 …할 수 없다', ~ enough to …: '…할 만큼 충분히 ~하다'예요."],
+   ex:["It is hard for me to learn a new language.","He is tall enough to reach the shelf."]},
+  {id:"3-5",g:3,no:5,nm:"분사",rg:"분사구문",
+   tip:["분사구문은 '접속사 + 주어 + 동사'를 줄여 -ing로 시작해요. 앞뒤 주어가 같을 때 써요.","뜻은 문맥으로 정해요: ~할 때, ~하면서, ~ 때문에.","부정은 Not을 -ing 앞에 써요: Not knowing the answer, I kept quiet."],
+   ex:["Walking home, I met my teacher.","Feeling tired, she went to bed early."]},
+  {id:"3-6",g:3,no:6,nm:"동명사",rg:"의미상 주어, 동명사 관용 표현",
+   tip:["동명사의 의미상 주어는 소유격(또는 목적격)으로 동명사 앞에 써요: Do you mind my opening the window?","look forward to -ing, be used to -ing의 to는 전치사라 뒤에 -ing가 와요.","관용 표현: How about -ing?, feel like -ing(~하고 싶다), be busy -ing(~하느라 바쁘다), It is no use -ing(~해도 소용없다)."],
+   ex:["I'm looking forward to seeing you.","He is busy preparing for the test."]},
+  {id:"3-7",g:3,no:7,nm:"비교",rg:"원급·비교급으로 최상급 뜻 쓰기",
+   tip:["No other + 단수 명사 + is as ~ as …: '어떤 ~도 …만큼 ~하지 않다' (최상급 뜻)이에요.","비교급 than any other + 단수 명사: '다른 어떤 ~보다 더 …하다'예요.","one of the + 최상급 + 복수 명사: '가장 ~한 것들 중 하나'예요."],
+   ex:["No other student is as tall as Minho.","She is one of the best singers in Korea."]},
+  {id:"3-8",g:3,no:8,nm:"접속사",rg:"간접의문문, 상관접속사",
+   tip:["간접의문문은 '의문사 + 주어 + 동사' 순서예요: Do you know where he lives? (where does he live ×)","의문사가 없으면 if나 whether를 써요: I wonder if she is okay.","neither A nor B(A도 B도 아닌), not A but B(A가 아니라 B)."],
+   ex:["I wonder why she left early.","Do you know if he is at home?"]},
+  {id:"3-9",g:3,no:9,nm:"관계사",rg:"what, 관계부사, 계속적 용법",
+   tip:["what은 '~하는 것'으로, 앞에 꾸밀 명사가 없을 때 써요: What I want is a new bike.","관계부사: 장소 where, 시간 when, 이유 why, 방법 how예요. the way와 how는 함께 쓰지 않아요.","계속적 용법은 쉼표 뒤 who/which로 덧붙여 설명해요. that은 계속적 용법에 쓰지 않아요."],
+   ex:["This is the house where I was born.","What I need is some rest."]},
+  {id:"3-10",g:3,no:10,nm:"가정법",rg:"가정법 과거완료, I wish, as if",
+   tip:["가정법 과거완료는 과거 사실과 반대되는 상상이에요: If + 주어 + had p.p., 주어 + would have p.p.","I wish + 과거형은 지금 이루기 어려운 바람, I wish + had p.p.는 과거에 대한 아쉬움이에요.","as if + 과거형: '마치 ~인 것처럼'이에요(지금 사실과 반대)."],
+   ex:["I wish I could speak French.","If I had studied harder, I would have passed."]},
+  {id:"3-11",g:3,no:11,nm:"일치·화법",rg:"시제 일치, 전하는 말",
+   tip:["주절이 과거면 that절도 과거(또는 과거완료)로 맞춰요: I thought that he was sick.","늘 맞는 사실은 주절이 과거여도 현재형 그대로 써요: We learned that the earth goes around the sun.","전하는 말: said to me → told me, will → would처럼 바꿔요. 질문은 if/의문사 + 주어 + 동사로 전해요."],
+   ex:["She said that she was tired.","He told me that he would come."]},
+  {id:"3-12",g:3,no:12,nm:"특수구문",rg:"강조, 도치, 생략",
+   tip:["강조: It is(was) + 강조할 말 + that ~. 동사는 do/does/did + 동사원형으로 강조해요: I do love you.","도치: Never, Little 같은 부정어가 앞에 오면 '조동사 + 주어' 순서로 바뀌어요: Never have I seen it.","So + 동사 + 주어(~도 그렇다), Neither + 동사 + 주어(~도 그렇지 않다): So do I. Neither can I."],
+   ex:["It was Tom that broke the window.","Never have I seen such a big dog."]}
 ];
 const TYPE_NM = {arr:"단어 배열", fix:"틀린 곳 고쳐 쓰기", ko:"우리말 보고 쓰기", cond:"조건 맞춰 쓰기"};
 const TYPE_HOW = {
@@ -287,7 +347,7 @@ const TYPE_HOW = {
 "2-5f3","2-5","fix","이 기계 쓰는 법을 알려 줄래?","Can you tell me how use this machine?","Can you tell me how to use this machine?|Could you tell me how to use this machine?","how to use","",""," how use =>'~하는 법'은 how to + 동사원형이에요. ;;  how to using =>to 뒤에는 동사원형 use를 써요."
 "2-5k1","2-5","ko","나의 꿈은 수의사가 되는 것이다.","dream, become, vet","My dream is to become a vet.|My dream is to be a vet.|My dream is to become a veterinarian.|My dream is to be a veterinarian.","to become|to be","",""," is become =>'되는 것'은 to become으로 써요. ;;  is becoming =>문법상 틀리진 않지만, 이번 주제는 to부정사예요: to become. ;;  to became =>to 뒤에는 동사원형 become을 써요."
 "2-5k2","2-5","ko","나는 너를 다시 만나서 기쁘다.","glad, see","I am glad to see you again.|I am glad to meet you again.|I am so glad to see you again.","glad to see|glad to meet","",""," glad seeing =>감정의 이유('~해서')는 glad to + 동사원형으로 써요. ;;  glad to saw =>to 뒤에는 동사원형 see를 써요. ;;  i glad =>glad는 형용사라 be동사가 필요해요: I am glad."
-"2-5k3","2-5","ko","우리는 앉을 의자가 필요하다.","need, chair, sit on","We need a chair to sit on.|We need chairs to sit on.|We need some chairs to sit on.","to sit on","",""," chair to sit =>의자 '위에' 앉으니 끝에 on을 붙여 to sit on으로 써요. ;;  chairs to sit =>의자 '위에' 앉으니 끝에 on을 붙여 to sit on으로 써요. ;;  sitting chair =>명사를 꾸밀 땐 명사 뒤에 to sit on을 써요."
+"2-5k3","2-5","ko","우리는 앉을 의자가 필요하다.","need, chair, sit on","We need a chair to sit on.|We need chairs to sit on.|We need some chairs to sit on.","to sit on","",""," chair to sit$=>의자 '위에' 앉으니 끝에 on을 붙여 to sit on으로 써요. ;;  chairs to sit$=>의자 '위에' 앉으니 끝에 on을 붙여 to sit on으로 써요. ;;  sitting chair =>명사를 꾸밀 땐 명사 뒤에 to sit on을 써요."
 "2-5c1","2-5","cond","그는 영어를 배우기 위해 캐나다에 갔다.","learn, Canada","He went to Canada to learn English.|To learn English he went to Canada.","to learn","to부정사로 목적('~하기 위해')을 나타낼 것;learn, Canada를 쓸 것;7단어로 쓸 것","7"," for learn =>'~하기 위해'는 to + 동사원형이에요. for 뒤에는 명사가 와요. ;;  for learning =>'~하기 위해'는 to + 동사원형으로 써요: to learn. ;;  to learning =>to 뒤에는 동사원형 learn을 써요."
 "2-5c2","2-5","cond","나는 어디로 가야 할지 아직 정하지 못했다.","decide, where","I haven't decided where to go.|I couldn't decide where to go.","where to go","의문사 + to부정사를 쓸 것;decide를 쓸 것;6단어로 쓸 것 (줄임말은 한 단어)","6"," where go =>'어디로 갈지'는 where to go예요. ;;  where i go =>이번 문제는 의문사 + to부정사로 써요: where to go. ;;  where to going =>to 뒤에는 동사원형 go를 써요."
 "2-5c3","2-5","cond","그녀는 할 일이 많다.","a lot of, do","She has a lot of things to do.|She has a lot of work to do.|She has a lot of homework to do.","to do","to부정사가 명사를 꾸미게 쓸 것;a lot of를 쓸 것;8단어로 쓸 것","8"," things doing =>명사를 꾸밀 땐 명사 뒤에 to do를 써요. ;;  to do things =>'할 일'은 명사 뒤에 to do: things to do. ;;  she have =>주어 she는 한 사람이라 has를 써요."
@@ -303,7 +363,366 @@ const TYPE_HOW = {
 "2-11c1","2-11","cond","나는 내가 잃어버렸던 열쇠를 찾았다.","find, lose, key","I found the key that I lost.|I found the keys that I lost.","that i lost","관계대명사 that을 쓸 것;find, lose, key를 쓸 것;7단어로 쓸 것","7"," lost it =>that이 이미 the key 자리를 대신하니까 it을 또 쓰지 않아요. ;;  i find =>'찾았다'는 과거형 found예요. ;;  that i lose =>'잃어버렸던' 것이니 과거형 lost를 써요."
 "2-11c2","2-11","cond","나는 창문이 큰 집에 살고 싶다.","whose, window","I want to live in a house whose windows are big.|I want to live in a house whose windows are large.","whose windows","관계대명사 whose를 쓸 것;want to를 쓸 것;11단어로 쓸 것","11"," which windows =>'집의 창문'처럼 '~의'는 whose를 써요. ;;  whose windows is =>windows는 여러 개라 are를 써요. ;;  whose window are =>창문 여러 개는 windows로 써요."
 "2-11c3","2-11","cond","공원에서 달리고 있는 그 소년은 내 남동생이다.","who, run","The boy who is running in the park is my brother.","who is running","관계대명사 who를 쓸 것;진행형(be + -ing)을 쓸 것;11단어로 쓸 것","11"," who running =>who 뒤에는 동사가 필요해요: who is running. ;;  who is runing =>run의 -ing형은 n을 하나 더 써서 running이에요. ;;  which is running =>사람(the boy) 뒤에는 who를 써요."
-
+"1-3a1","1-3","arr","아이들이 운동장에서 놀고 있다.","the children / are / playing / on / the playground","The children are playing on the playground.","are playing","","",""
+"1-3a2","1-3","arr","나는 내일 영화를 볼 것이다.","I / will / watch / a movie / tomorrow","I will watch a movie tomorrow.|Tomorrow I will watch a movie.","will watch","","",""
+"1-3a3","1-3","arr","너는 이번 주말에 무엇을 할 거니?","what / are / you / going to / do / this weekend","What are you going to do this weekend?","are you going to do","","",""
+"1-3f1","1-3","fix","그는 수영장에서 수영하고 있다.","He is swiming in the pool.","He is swimming in the pool.","is swimming","",""," swiming =>swim의 -ing형은 m을 하나 더 써서 swimming이에요."
+"1-3f2","1-3","fix","내일 비가 올 것이다.","It will rains tomorrow.","It will rain tomorrow.|Tomorrow it will rain.","will rain","",""," will rains =>will 뒤에는 동사원형 rain을 써요."
+"1-3f3","1-3","fix","그들은 부산을 방문할 예정이다.","They are going to visiting Busan.","They are going to visit Busan.","going to visit","",""," going to visiting =>be going to 뒤에는 동사원형 visit을 써요."
+"1-3k1","1-3","ko","나는 지금 숙제를 하고 있다.","do, homework","I am doing my homework now.|I am doing my homework right now.|Now I am doing my homework.|I am doing homework now.","am doing","",""," i doing =>진행형은 be + -ing예요: I am doing. ;; i am do =>be 뒤에는 -ing형 doing을 써요."
+"1-3k2","1-3","ko","우리는 다음 달에 이사할 것이다.","move, next month, will","We will move next month.|Next month we will move.","will move","",""," will moving =>will 뒤에는 동사원형 move를 써요. ;; will moved =>will 뒤에는 동사원형 move를 써요."
+"1-3k3","1-3","ko","그때 너는 자고 있었니?","sleep, then","Were you sleeping then?|Were you sleeping at that time?","were you sleeping","",""," are you sleeping =>'그때' 일이니 과거진행 Were you sleeping으로 물어요. ;; was you =>you의 과거 be동사는 were예요. ;; did you sleeping =>진행형 의문문은 be동사로 시작해요: Were you sleeping?"
+"1-3c1","1-3","cond","엄마는 부엌에서 요리하고 계신다.","cook, kitchen","My mom is cooking in the kitchen.|My mother is cooking in the kitchen.","is cooking","현재진행형으로 쓸 것;My mom 또는 My mother로 시작할 것;7단어로 쓸 것","7"," is cook =>진행형은 be + -ing예요: is cooking. ;; mom cooking =>진행형에는 be동사가 필요해요: is cooking."
+"1-3c2","1-3","cond","나는 내년에 중학생이 될 것이다.","middle school student","I will be a middle school student next year.|Next year I will be a middle school student.|I will become a middle school student next year.","will be|will become","will을 쓸 것;middle school student를 쓸 것;9단어로 쓸 것","9"," will am =>will 뒤에는 be동사 원형 be를 써요. ;; will is =>will 뒤에는 be동사 원형 be를 써요."
+"1-3c3","1-3","cond","그녀는 오늘 오후에 테니스를 칠 예정이다.","play tennis","She is going to play tennis this afternoon.","is going to play","be going to를 쓸 것;play tennis를 쓸 것;8단어로 쓸 것","8"," going to playing =>be going to 뒤에는 동사원형 play를 써요. ;; she going to =>be동사 is가 빠졌어요: She is going to."
+"1-4a1","1-4","arr","너는 여기서 사진을 찍으면 안 된다.","you / must not / take / pictures / here","You must not take pictures here.","must not take","","",""
+"1-4a2","1-4","arr","제가 창문을 열어도 될까요?","may / I / open / the window","May I open the window?","may i open","","",""
+"1-4a3","1-4","arr","그는 영어를 아주 잘 말할 수 있다.","he / can / speak / English / very well","He can speak English very well.","can speak","","",""
+"1-4f1","1-4","fix","그녀는 기타를 칠 수 있다.","She can plays the guitar.","She can play the guitar.","can play","",""," can plays =>조동사 can 뒤에는 동사원형 play를 써요. 주어가 she여도 -s를 붙이지 않아요."
+"1-4f2","1-4","fix","너는 걱정할 필요 없다.","You doesn't have to worry.","You don't have to worry.","do not have to","",""," does not have to =>주어 you에는 don't have to를 써요."
+"1-4f3","1-4","fix","우리는 물을 아껴야 한다.","We should to save water.","We should save water.","should save","",""," should to =>should 뒤에는 to 없이 동사원형을 바로 써요."
+"1-4k1","1-4","ko","너는 일찍 자는 게 좋겠다.","should, go to bed, early","You should go to bed early.","should go","",""," should goes =>should 뒤에는 동사원형 go를 써요. ;; should to =>should 뒤에는 to 없이 동사원형을 써요."
+"1-4k2","1-4","ko","나는 오늘 숙제를 끝내야 한다.","have to, finish","I have to finish my homework today.|I must finish my homework today.|Today I have to finish my homework.|I have to finish the homework today.","have to finish|must finish","",""," have to finished =>have to 뒤에는 동사원형 finish를 써요. ;; i has to =>주어 I에는 have to를 써요."
+"1-4k3","1-4","ko","그녀는 수영을 할 줄 모른다.","can, swim","She cannot swim.","cannot swim","",""," does not can =>can의 부정은 cannot(can't)이에요. ;; cannot swims =>cannot 뒤에는 동사원형 swim을 써요."
+"1-4c1","1-4","cond","너는 수업 시간에 휴대폰을 쓰면 안 된다.","use, phone","You must not use your phone in class.|You must not use your phone during class.","must not use","must not을 쓸 것;use, phone을 쓸 것;8단어로 쓸 것","8"," must not using =>must not 뒤에는 동사원형 use를 써요. ;; do not must =>must의 부정은 must not이에요."
+"1-4c2","1-4","cond","제가 당신의 펜을 빌려도 될까요?","borrow","Can I borrow your pen?|May I borrow your pen?|Could I borrow your pen?","i borrow","Can, May, Could 중 하나로 시작할 것;borrow를 쓸 것;5단어로 쓸 것","5"," i borrowed =>조동사 뒤에는 동사원형 borrow를 써요. ;; i lend =>'빌리다'는 borrow, '빌려주다'는 lend예요."
+"1-4c3","1-4","cond","그는 내일 학교에 갈 필요가 없다.","have to","He doesn't have to go to school tomorrow.","does not have to go","don't/doesn't have to를 쓸 것;8단어로 쓸 것 (줄임말은 한 단어)","8"," do not have to =>주어 he에는 doesn't have to를 써요. ;; have to goes =>have to 뒤에는 동사원형 go를 써요. ;; must not go =>must not은 '~하면 안 된다'예요. '~할 필요 없다'는 doesn't have to예요."
+"1-5a1","1-5","arr","나는 우유 두 잔을 마셨다.","I / drank / two glasses / of / milk","I drank two glasses of milk.","two glasses of milk","","",""
+"1-5a2","1-5","arr","그는 한 시간 동안 기다렸다.","he / waited / for / an / hour","He waited for an hour.","an hour","","",""
+"1-5a3","1-5","arr","해는 동쪽에서 뜬다.","the sun / rises / in / the east","The sun rises in the east.","the sun rises","","",""
+"1-5f1","1-5","fix","나는 쿠키 세 상자를 샀다.","I bought three box of cookies.","I bought three boxes of cookies.","three boxes","",""," three box =>셋이니 box에 -es를 붙여 boxes로 써요."
+"1-5f2","1-5","fix","공원에 아이들이 많다.","There are many childs in the park.","There are many children in the park.","many children","",""," childs =>child의 복수형은 children이에요(불규칙)."
+"1-5f3","1-5","fix","나는 오렌지 하나를 먹고 싶다.","I want to eat a orange.","I want to eat an orange.","an orange","",""," a orange =>orange는 모음 소리로 시작해서 an을 써요."
+"1-5k1","1-5","ko","나는 매일 아침 빵 두 조각을 먹는다.","two pieces of, bread","I eat two pieces of bread every morning.|Every morning I eat two pieces of bread.|I have two pieces of bread every morning.|Every morning I have two pieces of bread.","two pieces of bread","",""," breads =>bread는 셀 수 없어서 -s를 붙이지 않아요. ;; two piece of =>둘이니 pieces로 써요."
+"1-5k2","1-5","ko","그녀는 우산 하나와 가방 두 개를 가지고 있다.","umbrella, bag","She has an umbrella and two bags.","an umbrella","",""," a umbrella =>umbrella는 모음 소리로 시작해서 an을 써요. ;; two bag =>둘이니 bags로 써요."
+"1-5k3","1-5","ko","그 여자들은 나의 이모들이다.","woman, aunt","The women are my aunts.","the women","",""," womans =>woman의 복수형은 women이에요. ;; the woman are =>여러 명이니 women으로 써요."
+"1-5c1","1-5","cond","식탁 위에 사과 다섯 개가 있다.","apple, table","There are five apples on the table.","five apples","There are를 쓸 것;apple, table을 쓸 것;7단어로 쓸 것","7"," five apple =>다섯 개니 apples로 써요. ;; there is five =>여러 개면 There are를 써요."
+"1-5c2","1-5","cond","나는 물 한 병이 필요하다.","water","I need a bottle of water.","a bottle of water","a bottle of를 쓸 것;6단어로 쓸 것","6"," waters =>water는 셀 수 없어서 -s를 붙이지 않아요."
+"1-5c3","1-5","cond","그는 하루에 세 번 이를 닦는다.","brush, a day","He brushes his teeth three times a day.","his teeth","tooth의 복수형을 쓸 것;brush, a day를 쓸 것;8단어로 쓸 것","8"," tooths =>tooth의 복수형은 teeth예요. ;; his tooth =>이는 여러 개니 teeth로 써요. ;; he brush =>주어 he라 brushes로 써요."
+"1-6a1","1-6","arr","이 가방은 그녀의 것이다.","this bag / is / hers","This bag is hers.","is hers","","",""
+"1-6a2","1-6","arr","밖이 어둡다.","it / is / dark / outside","It is dark outside.","it is dark","","",""
+"1-6a3","1-6","arr","나는 나 자신을 믿는다.","I / believe / in / myself","I believe in myself.","myself","","",""
+"1-6f1","1-6","fix","나와 내 남동생은 피자를 좋아한다.","Me and my brother like pizza.","My brother and I like pizza.","my brother and i","",""," me and =>주어 자리에는 me가 아니라 I를 써요. 보통 My brother and I처럼 I를 뒤에 둬요."
+"1-6f2","1-6","fix","이 사람은 내 친구야. 나는 그를 아주 좋아해.","This is my friend. I like he very much.","This is my friend. I like him very much.","like him","",""," like he =>목적어 자리에는 he가 아니라 him을 써요."
+"1-6f3","1-6","fix","그들은 파티에서 즐거운 시간을 보냈다.","They enjoyed themself at the party.","They enjoyed themselves at the party.","themselves","",""," themself =>they의 재귀대명사는 themselves예요."
+"1-6k1","1-6","ko","그 공책은 내 것이 아니다. 그것은 그의 것이다.","notebook, mine, his","The notebook is not mine. It is his.","it is his","",""," it is him =>'그의 것'은 his예요. ;; is not my =>'내 것'은 mine이에요."
+"1-6k2","1-6","ko","지금 3시다.","it, o'clock","It is three o'clock now.|It is 3 o'clock now.|It is three o'clock.|It is 3 o'clock.|Now it is three o'clock.","it is","",""," this is three =>시간을 말할 때는 It is를 써요. ;; now is three =>시간을 말할 때는 It is로 시작해요."
+"1-6k3","1-6","ko","그는 혼자 힘으로 그 상자를 옮겼다.","move, himself","He moved the box himself.|He moved the box by himself.","himself","",""," hisself =>he의 재귀대명사는 himself예요. ;; him self =>himself는 한 단어로 붙여 써요."
+"1-6c1","1-6","cond","그 아이들은 자기소개를 했다.","introduce","The children introduced themselves.","themselves","재귀대명사를 쓸 것;introduce를 쓸 것;4단어로 쓸 것","4"," themself =>they(아이들)의 재귀대명사는 themselves예요. ;; introduce themselves =>'소개했다'는 과거형 introduced예요."
+"1-6c2","1-6","cond","어제는 매우 더웠다.","hot","It was very hot yesterday.|Yesterday it was very hot.","it was","It을 주어로 쓸 것;5단어로 쓸 것","5"," it is very hot =>어제 일이니 It was로 써요. ;; yesterday was very hot =>날씨는 It을 주어로 써요."
+"1-6c3","1-6","cond","이 펜은 너의 것이니, 그녀의 것이니?","yours, hers","Is this pen yours or hers?","yours or hers","yours, hers를 쓸 것;6단어로 쓸 것","6"," your or her =>'너의 것'은 yours, '그녀의 것'은 hers예요."
+"1-7a1","1-7","arr","그녀는 아주 조용히 말했다.","she / spoke / very / quietly","She spoke very quietly.","quietly","","",""
+"1-7a2","1-7","arr","이 문제는 저것보다 더 어렵다.","this question / is / more difficult / than / that one","This question is more difficult than that one.","more difficult than","","",""
+"1-7a3","1-7","arr","그는 우리 반에서 가장 키가 크다.","he / is / the tallest / in / my class","He is the tallest in my class.","the tallest","","",""
+"1-7f1","1-7","fix","내 개는 너의 개보다 더 크다.","My dog is more big than your dog.","My dog is bigger than your dog.|My dog is bigger than yours.","bigger than","",""," more big =>짧은 단어는 -er을 붙여요. big은 g를 하나 더 써서 bigger예요. ;; biger =>big의 비교급은 g를 하나 더 써서 bigger예요."
+"1-7f2","1-7","fix","그는 매우 조심스럽게 운전한다.","He drives very careful.","He drives very carefully.","carefully","",""," very careful =>동사(drives)를 꾸미니 부사 carefully를 써요."
+"1-7f3","1-7","fix","이곳은 동네에서 가장 좋은 식당이다.","This is the most good restaurant in town.","This is the best restaurant in town.","the best","",""," most good =>good의 최상급은 best예요(불규칙). ;; goodest =>good의 최상급은 best예요."
+"1-7k1","1-7","ko","오늘은 어제보다 더 춥다.","cold","It is colder today than yesterday.|Today is colder than yesterday.|It is colder today than it was yesterday.","colder than|colder today than","",""," more cold =>cold는 짧은 단어라 colder로 써요."
+"1-7k2","1-7","ko","그녀는 가족 중에서 가장 일찍 일어난다.","get up, early","She gets up the earliest in her family.|She gets up earliest in her family.","earliest","",""," most early =>early의 최상급은 earliest예요. ;; earlyest =>y를 i로 바꿔 earliest로 써요."
+"1-7k3","1-7","ko","나의 형은 나만큼 키가 크다.","as ~ as, tall","My brother is as tall as me.|My brother is as tall as I am.|My brother is as tall as I.","as tall as","",""," as taller as =>as ~ as 사이에는 원래 모양 tall을 써요."
+"1-7c1","1-7","cond","이 책이 저 책보다 더 재미있다.","interesting","This book is more interesting than that book.|This book is more interesting than that one.","more interesting than","비교급을 쓸 것;interesting을 쓸 것;8단어로 쓸 것","8"," interestinger =>긴 단어는 more interesting처럼 more를 앞에 써요."
+"1-7c2","1-7","cond","그는 그 노래를 아름답게 불렀다.","beautiful","He sang the song beautifully.","beautifully","부사를 쓸 것;beautiful을 바꿔 쓸 것;5단어로 쓸 것","5"," song beautiful =>동사를 꾸미니 부사 beautifully를 써요. ;; sing the song =>'불렀다'는 과거형 sang이에요."
+"1-7c3","1-7","cond","에베레스트산은 세계에서 가장 높은 산이다.","high","Mount Everest is the highest mountain in the world.","the highest","최상급을 쓸 것;high를 쓸 것;9단어로 쓸 것","9"," most high =>high의 최상급은 highest예요. ;; higher =>'가장 ~한'은 최상급 the highest예요."
+"1-8a1","1-8","arr","수업 중에 떠들지 마라.","don't / talk / in / class","Don't talk in class.","do not talk","","",""
+"1-8a2","1-8","arr","그녀는 정말 친절하구나!","how / kind / she / is","How kind she is!","how kind she is","","",""
+"1-8a3","1-8","arr","너는 어디에서 태어났니?","where / were / you / born","Where were you born?","where were you born","","",""
+"1-8f1","1-8","fix","도서관에 가자.","Let's going to the library.","Let's go to the library.","let's go","",""," let's going =>Let's 뒤에는 동사원형 go를 써요."
+"1-8f2","1-8","fix","그는 정말 똑똑한 소년이구나!","What a smart boy is he!","What a smart boy he is!","he is","",""," boy is he =>감탄문은 '주어 + 동사' 순서예요: he is."
+"1-8f3","1-8","fix","너는 축구를 좋아하지, 그렇지?","You like soccer, don't they?","You like soccer, don't you?","do not you","",""," do not they =>주어가 you이니 부가의문문도 don't you예요."
+"1-8k1","1-8","ko","창문을 닫아 주세요.","please, close","Please close the window.|Close the window, please.","close the window","",""," closes =>명령문은 동사원형으로 시작해요: Close. ;; you close =>명령문은 주어 없이 동사원형으로 시작해요."
+"1-8k2","1-8","ko","정말 멋진 그림이구나!","what, picture","What a nice picture!|What a nice picture it is!|What a wonderful picture!|What a wonderful picture it is!|What a great picture!|What a great picture it is!|What a beautiful picture!|What a beautiful picture it is!","what a","",""," how a =>'형용사 + 명사' 앞에는 What a를 써요. ;; what nice picture =>셀 수 있는 명사 하나면 What a를 써요."
+"1-8k3","1-8","ko","그는 왜 늦었니?","why, late","Why was he late?","why was he late","",""," why he was late =>의문문은 '의문사 + be동사 + 주어' 순서예요: Why was he late? ;; why did he late =>late는 형용사라 be동사로 물어요: Why was he late?"
+"1-8c1","1-8","cond","우리 함께 점심을 먹자.","together","Let's have lunch together.|Let's eat lunch together.","let's have|let's eat","Let's로 시작할 것;together를 쓸 것;4단어로 쓸 것 (Let's는 한 단어)","4"," let's having =>Let's 뒤에는 동사원형을 써요. ;; let's to =>Let's 뒤에는 to 없이 동사원형을 써요."
+"1-8c2","1-8","cond","그 영화는 정말 신났구나!","exciting","How exciting the movie was!","how exciting","How로 시작하는 감탄문으로 쓸 것;exciting을 쓸 것;5단어로 쓸 것","5"," how exciting was the movie =>감탄문은 '주어 + 동사' 순서예요: the movie was. ;; what exciting =>형용사만 강조할 땐 How를 써요."
+"1-8c3","1-8","cond","너는 어제 바빴지, 그렇지 않니?","busy","You were busy yesterday, weren't you?","were not you","부가의문문을 쓸 것;busy를 쓸 것;6단어로 쓸 것 (줄임말은 한 단어)","6"," are not you =>앞 문장이 were이니 weren't you로 써요. ;; did not you =>be동사 문장이라 weren't you로 써요."
+"1-9a1","1-9","arr","너 오늘 피곤해 보인다.","you / look / tired / today","You look tired today.|Today you look tired.","look tired","","",""
+"1-9a2","1-9","arr","그는 나에게 그의 사진들을 보여 주었다.","he / showed / me / his pictures","He showed me his pictures.","showed me","","",""
+"1-9a3","1-9","arr","아빠가 나에게 자전거를 사 주셨다.","my dad / bought / a bike / for / me","My dad bought a bike for me.","for me","","",""
+"1-9f1","1-9","fix","이 꽃은 달콤한 냄새가 난다.","This flower smells sweetly.","This flower smells sweet.","smells sweet","",""," sweetly =>감각동사 smell 뒤에는 형용사 sweet을 써요."
+"1-9f2","1-9","fix","그녀는 나에게 편지를 보냈다.","She sent a letter me.","She sent me a letter.|She sent a letter to me.","sent me a letter|a letter to me","",""," letter me =>'물건 + 사람' 순서로 쓰면 사람 앞에 to를 써요: a letter to me."
+"1-9f3","1-9","fix","엄마가 우리에게 저녁을 요리해 주셨다.","My mom cooked dinner to us.","My mom cooked dinner for us.|My mom cooked us dinner.|My mother cooked dinner for us.","for us|cooked us dinner","",""," to us =>cook은 순서를 바꿀 때 for를 써요: dinner for us."
+"1-9k1","1-9","ko","그 소식은 이상하게 들린다.","news, sound, strange","The news sounds strange.","sounds strange","",""," strangely =>감각동사 sound 뒤에는 형용사 strange를 써요. ;; news sound =>the news는 하나로 보아 sounds로 써요."
+"1-9k2","1-9","ko","선생님은 우리에게 재미있는 이야기를 해 주셨다.","tell, story","The teacher told us an interesting story.|Our teacher told us an interesting story.|My teacher told us an interesting story.|The teacher told an interesting story to us.|Our teacher told an interesting story to us.","told us|story to us","",""," a interesting =>interesting은 모음 소리로 시작해서 an을 써요. ;; telled =>tell의 과거형은 told예요. ;; story us =>'물건 + 사람' 순서면 to us로 써요."
+"1-9k3","1-9","ko","이 케이크는 맛있다.","taste, delicious","This cake tastes delicious.|This cake tastes good.","tastes","",""," deliciously =>감각동사 taste 뒤에는 형용사를 써요. ;; cake taste =>this cake는 하나라 tastes로 써요. ;; is taste =>감각동사 tastes 하나만 쓰면 돼요."
+"1-9c1","1-9","cond","그는 나에게 그의 공책을 빌려주었다.","lend, notebook","He lent me his notebook.","lent me","lend를 쓸 것;'사람 + 물건' 순서로 쓸 것;5단어로 쓸 것","5"," lended =>lend의 과거형은 lent예요. ;; borrowed =>'빌려주다'는 lend예요. borrow는 '빌리다'예요."
+"1-9c2","1-9","cond","너의 목소리는 행복하게 들린다.","voice, happy","Your voice sounds happy.","sounds happy","감각동사를 쓸 것;happy를 쓸 것;4단어로 쓸 것","4"," happily =>감각동사 sound 뒤에는 형용사 happy를 써요."
+"1-9c3","1-9","cond","할머니가 나에게 스웨터를 만들어 주셨다.","make, sweater","My grandmother made a sweater for me.|My grandma made a sweater for me.","for me","for를 쓸 것;make, sweater를 쓸 것;7단어로 쓸 것","7"," to me =>make는 순서를 바꿀 때 for를 써요. ;; maked =>make의 과거형은 made예요."
+"1-10a1","1-10","arr","나는 새 친구들을 사귀고 싶다.","I / want / to / make / new friends","I want to make new friends.","want to make","","",""
+"1-10a2","1-10","arr","일찍 일어나는 것은 어렵다.","getting up / early / is / hard","Getting up early is hard.","getting up early is","","",""
+"1-10a3","1-10","arr","그는 숙제하는 것을 끝냈다.","he / finished / doing / his homework","He finished doing his homework.","finished doing","","",""
+"1-10f1","1-10","fix","나는 만화책 읽는 것을 즐긴다.","I enjoy to read comic books.","I enjoy reading comic books.","enjoy reading","",""," enjoy to =>enjoy 뒤에는 동명사 reading을 써요."
+"1-10f2","1-10","fix","그녀는 일본에 가 보기를 바란다.","She hopes visiting Japan.","She hopes to visit Japan.","hopes to visit","",""," hopes visiting =>hope 뒤에는 to부정사 to visit을 써요."
+"1-10f3","1-10","fix","컴퓨터 게임을 하는 것은 재미있다.","Play computer games is fun.","Playing computer games is fun.|To play computer games is fun.","playing computer games|to play computer games","","","^play computer games is =>주어 자리에는 Playing처럼 동명사를 써요."
+"1-10k1","1-10","ko","나는 여름에 수영하는 것을 좋아한다.","like, swim","I like swimming in summer.|I like to swim in summer.|In summer I like swimming.|I like swimming in the summer.|I like to swim in the summer.","like swimming|like to swim","",""," swiming =>swim의 -ing형은 swimming이에요. ;; like swim =>like 뒤에는 swimming이나 to swim을 써요."
+"1-10k2","1-10","ko","그는 사진을 찍기 위해 공원에 갔다.","take pictures, park","He went to the park to take pictures.|To take pictures he went to the park.|He went to the park to take photos.","to take","",""," for take =>'~하기 위해'는 to + 동사원형이에요. ;; to taking =>to 뒤에는 동사원형 take를 써요."
+"1-10k3","1-10","ko","비가 그쳤다.","stop, rain","It stopped raining.","stopped raining","",""," stopped to rain =>stop to rain은 '비가 오려고 멈췄다'는 뜻이에요. '그쳤다'는 stopped raining이에요. ;; stoped =>stop의 과거형은 p를 하나 더 써서 stopped예요."
+"1-10c1","1-10","cond","나의 취미는 우표를 모으는 것이다.","collect, stamps","My hobby is collecting stamps.","collecting stamps","동명사를 쓸 것;collect, stamps를 쓸 것;5단어로 쓸 것","5"," is collect =>'모으는 것'은 collecting으로 써요."
+"1-10c2","1-10","cond","우리는 다음 주에 캠핑을 가기로 계획했다.","plan, go camping","We planned to go camping next week.","planned to go","to부정사를 쓸 것;plan을 쓸 것;7단어로 쓸 것","7"," planed =>plan의 과거형은 n을 하나 더 써서 planned예요. ;; planned going =>plan 뒤에는 to부정사 to go를 써요."
+"1-10c3","1-10","cond","창문을 열어도 괜찮겠니?","mind, open","Do you mind opening the window?","mind opening","Do you mind로 시작할 것;동명사를 쓸 것;6단어로 쓸 것","6"," mind to open =>mind 뒤에는 동명사 opening을 써요. ;; mind open =>mind 뒤에는 동명사 opening을 써요."
+"1-11a1","1-11","arr","그 고양이는 탁자 아래에 있다.","the cat / is / under / the table","The cat is under the table.","under the table","","",""
+"1-11a2","1-11","arr","나는 7월에 태어났다.","I / was / born / in / July","I was born in July.","in july","","",""
+"1-11a3","1-11","arr","은행은 우체국과 병원 사이에 있다.","the bank / is / between / the post office / and / the hospital","The bank is between the post office and the hospital.","between the post office and the hospital","","",""
+"1-11f1","1-11","fix","수업은 9시에 시작한다.","The class starts in 9 o'clock.","The class starts at 9 o'clock.|The class starts at nine o'clock.|The class starts at 9.","at 9|at nine","",""," in 9 =>시각 앞에는 at을 써요. ;; on 9 =>시각 앞에는 at을 써요."
+"1-11f2","1-11","fix","우리는 금요일에 시험이 있다.","We have a test in Friday.","We have a test on Friday.","on friday","",""," in friday =>요일 앞에는 on을 써요. ;; at friday =>요일 앞에는 on을 써요."
+"1-11f3","1-11","fix","나는 영화를 보다가 잠들었다.","I fell asleep for the movie.","I fell asleep during the movie.","during the movie","",""," for the movie =>for 뒤에는 '2시간'처럼 기간이 와요. 영화 같은 일 앞에는 during을 써요."
+"1-11k1","1-11","ko","내 휴대폰은 책상 위에 있다.","phone, desk","My phone is on the desk.|My cell phone is on the desk.","on the desk","",""," in the desk =>책상 '위'는 on the desk예요. ;; at the desk =>책상 '위'는 on the desk예요."
+"1-11k2","1-11","ko","우리는 겨울에 스키를 타러 간다.","go skiing, winter","We go skiing in winter.|We go skiing in the winter.|In winter we go skiing.","in winter|in the winter","",""," on winter =>계절 앞에는 in을 써요. ;; at winter =>계절 앞에는 in을 써요."
+"1-11k3","1-11","ko","그는 버스 정류장에서 나를 기다렸다.","wait for, bus stop","He waited for me at the bus stop.","at the bus stop","",""," waited me =>'~를 기다리다'는 wait for예요. ;; in the bus stop =>버스 정류장처럼 한 지점에는 at을 써요."
+"1-11c1","1-11","cond","나는 두 시간 동안 공부했다.","study","I studied for two hours.|I studied for 2 hours.","for two hours|for 2 hours","for를 쓸 것;5단어로 쓸 것","5"," during two =>'두 시간'처럼 기간에는 for를 써요. ;; studyed =>study의 과거형은 studied예요."
+"1-11c2","1-11","cond","그 가게는 도서관 옆에 있다.","store, library","The store is next to the library.|The shop is next to the library.","next to the library","next to를 쓸 것;7단어로 쓸 것","7"," next the library =>'~ 옆에'는 next to예요."
+"1-11c3","1-11","cond","나의 생일은 5월 5일이다.","birthday, May","My birthday is on May 5th.|My birthday is on May 5.|My birthday is on May fifth.","on may","on을 쓸 것;May를 쓸 것;6단어로 쓸 것","6"," in may 5 =>날짜 앞에는 on을 써요. ;; at may =>날짜 앞에는 on을 써요."
+"1-12a1","1-12","arr","나는 배가 고팠지만 아무것도 먹지 않았다.","I / was hungry / but / I / didn't / eat anything","I was hungry but I didn't eat anything.","but i did not eat","","",""
+"1-12a2","1-12","arr","어렸을 때 나는 키가 작았다.","when / I / was young / I / was short","When I was young I was short.|I was short when I was young.","when i was young","","",""
+"1-12a3","1-12","arr","나는 그가 정직하다고 생각한다.","I / think / that / he / is honest","I think that he is honest.","think that he is","","",""
+"1-12f1","1-12","fix","나는 버스를 놓쳐서 늦었다.","I was late because of I missed the bus.","I was late because I missed the bus.","because i missed","",""," because of i =>뒤에 '주어 + 동사'가 오면 because만 써요. because of 뒤에는 명사가 와요."
+"1-12f2","1-12","fix","내일 비가 오면 우리는 집에 있을 것이다.","If it will rain tomorrow, we will stay home.","If it rains tomorrow, we will stay home.|We will stay home if it rains tomorrow.","if it rains","",""," if it will rain =>'만약 ~하면'의 if 뒤에는 미래 일도 현재형으로 써요: if it rains."
+"1-12f3","1-12","fix","그는 피곤해서 일찍 잤다.","He was tired, but he went to bed early.","He was tired, so he went to bed early.|He went to bed early because he was tired.|Because he was tired, he went to bed early.","so he went|because he was tired","",""," but he went =>'피곤해서 (그래서)'이니 but이 아니라 so를 써요."
+"1-12k1","1-12","ko","너는 버스로 가니, 아니면 지하철로 가니?","by bus, by subway, or","Do you go by bus or by subway?|Do you go by bus or subway?|Do you go there by bus or by subway?","bus or","",""," and by subway =>'아니면'은 or예요."
+"1-12k2","1-12","ko","날씨가 좋으면 우리는 소풍을 갈 것이다.","if, go on a picnic","If the weather is nice, we will go on a picnic.|If the weather is good, we will go on a picnic.|We will go on a picnic if the weather is nice.|We will go on a picnic if the weather is good.|If it is nice, we will go on a picnic.","if the weather is|if it is","",""," if the weather will be =>if 뒤에는 미래 일도 현재형 is로 써요."
+"1-12k3","1-12","ko","나는 그녀가 곧 돌아오기를 바란다.","hope, come back","I hope that she will come back soon.|I hope she will come back soon.|I hope that she comes back soon.|I hope she comes back soon.","she will come back|she comes back","",""," she come back =>주어 she라 comes 또는 will come으로 써요."
+"1-12c1","1-12","cond","그는 열심히 공부했기 때문에 시험에 합격했다.","pass, the exam","He passed the exam because he studied hard.|Because he studied hard, he passed the exam.","because he studied","because를 쓸 것;pass, the exam을 쓸 것;8단어로 쓸 것","8"," because of he =>뒤에 '주어 + 동사'가 오면 because만 써요."
+"1-12c2","1-12","cond","집에 왔을 때 나는 매우 배가 고팠다.","come home, hungry","When I came home, I was very hungry.|When I got home, I was very hungry.","when i came home|when i got home","When으로 시작할 것;8단어로 쓸 것","8"," when i come home =>지난 일이니 came으로 써요."
+"1-12c3","1-12","cond","나는 그 영화가 재미있다는 것을 안다.","know, interesting","I know that the movie is interesting.","know that the movie is","that을 쓸 것;know, interesting을 쓸 것;7단어로 쓸 것","7"," know the movie that =>that 뒤에 '주어 + 동사'를 써요: that the movie is interesting."
+"2-1a1","2-1","arr","선생님은 우리에게 조용히 하라고 말씀하셨다.","the teacher / told / us / to / be quiet","The teacher told us to be quiet.","told us to be quiet","","",""
+"2-1a2","2-1","arr","그 소식은 그를 행복하게 만들었다.","the news / made / him / happy","The news made him happy.","made him happy","","",""
+"2-1a3","2-1","arr","우리는 그 개를 맥스라고 부른다.","we / call / the dog / Max","We call the dog Max.","call the dog max","","",""
+"2-1f1","2-1","fix","나는 네가 내 파티에 오기를 원한다.","I want you come to my party.","I want you to come to my party.","want you to come","",""," want you come =>want + 사람 뒤에는 to부정사 to come을 써요."
+"2-1f2","2-1","fix","운동은 네 몸을 건강하게 유지해 준다.","Exercise keeps your body healthily.","Exercise keeps your body healthy.","body healthy","",""," healthily =>keep + 목적어 뒤에는 형용사 healthy를 써요."
+"2-1f3","2-1","fix","그녀는 나에게 자기를 도와달라고 부탁했다.","She asked me help her.","She asked me to help her.","asked me to help","",""," asked me help =>ask + 사람 뒤에는 to부정사 to help를 써요. ;; to helping =>to 뒤에는 동사원형 help를 써요."
+"2-1k1","2-1","ko","엄마는 내가 방을 청소하기를 원하신다.","want, clean","My mom wants me to clean my room.|My mother wants me to clean my room.|Mom wants me to clean my room.","wants me to clean","",""," mom want me =>주어 my mom은 한 사람이라 wants로 써요. ;; wants me clean =>want + 사람 뒤에는 to clean을 써요. ;; wants that i =>want 뒤에는 '사람 + to부정사'를 써요: wants me to clean."
+"2-1k2","2-1","ko","나는 그 책이 어렵다는 것을 알게 되었다.","find, difficult","I found the book difficult.|I found the book hard.","found the book difficult|found the book hard","",""," difficultly =>find + 목적어 뒤에는 형용사 difficult를 써요. ;; i find =>지난 일이니 과거형 found를 써요."
+"2-1k3","2-1","ko","의사는 그에게 쉬라고 말했다.","tell, rest","The doctor told him to rest.|The doctor told him to take a rest.|The doctor told him to get some rest.","told him to","",""," told him rest =>tell + 사람 뒤에는 to부정사 to rest를 써요. ;; told he =>목적어 자리에는 him을 써요. ;; said him =>'~에게 …하라고 말하다'는 tell + 사람 + to예요."
+"2-1c1","2-1","cond","그 영화는 나를 지루하게 만들었다.","make, bored","The movie made me bored.","made me bored","make를 쓸 것;bored를 쓸 것;5단어로 쓸 것","5"," made me boring =>내가 지루함을 느끼니 bored를 써요. ;; made me to =>make + 사람 뒤에 형용사가 올 땐 to 없이 써요."
+"2-1c2","2-1","cond","선생님은 우리에게 책을 읽으라고 부탁하셨다.","ask, read","The teacher asked us to read books.|Our teacher asked us to read books.","asked us to read","ask를 쓸 것;to부정사를 쓸 것;7단어로 쓸 것","7"," asked us read =>ask + 사람 뒤에는 to read를 써요."
+"2-1c3","2-1","cond","따뜻한 우유는 나를 졸리게 한다.","make, sleepy","Warm milk makes me sleepy.","makes me sleepy","make를 현재형으로 쓸 것;sleepy를 쓸 것;5단어로 쓸 것","5"," milk make me =>warm milk는 셀 수 없는 하나라 makes로 써요. ;; sleepily =>make + 목적어 뒤에는 형용사 sleepy를 써요."
+"2-3a1","2-3","arr","저는 피자를 주문하고 싶어요.","I / would like / to / order / a pizza","I would like to order a pizza.","would like to order","","",""
+"2-3a2","2-3","arr","너는 우산을 가져가는 게 좋겠다.","you / had better / take / an umbrella","You had better take an umbrella.","had better take","","",""
+"2-3a3","2-3","arr","그는 예전에 안경을 썼었다.","he / used to / wear / glasses","He used to wear glasses.","used to wear","","",""
+"2-3f1","2-3","fix","너는 병원에 가 보는 게 좋겠다.","You had better to see a doctor.","You had better see a doctor.","had better see","",""," had better to =>had better 뒤에는 to 없이 동사원형을 써요."
+"2-3f2","2-3","fix","나는 예전에 밖에서 많이 놀곤 했다.","I used to playing outside a lot.","I used to play outside a lot.","used to play","",""," used to playing =>'~하곤 했다'는 used to + 동사원형이에요."
+"2-3f3","2-3","fix","차 좀 드시겠어요?","Would you like drinking some tea?","Would you like to drink some tea?|Would you like some tea?","like to drink|like some tea","",""," like drinking =>would like 뒤에는 to부정사 to drink를 써요."
+"2-3k1","2-3","ko","너는 밤에 혼자 나가지 않는 게 좋겠다.","had better not, go out","You had better not go out alone at night.|You had better not go out at night alone.","had better not go","",""," had not better =>부정은 had better not 순서로 써요. ;; had better not to =>had better not 뒤에는 동사원형 go를 써요."
+"2-3k2","2-3","ko","이 근처에 큰 나무가 있었다. (지금은 없다)","used to, there","There used to be a big tree near here.|There used to be a big tree around here.","used to be","",""," used to is =>used to 뒤에는 동사원형 be를 써요. ;; use to be =>'~였다'는 used to예요."
+"2-3k3","2-3","ko","저는 창가 자리에 앉고 싶어요.","would like to, window seat","I would like to sit by the window.|I would like to sit in a window seat.|I would like a window seat.|I would like to have a window seat.","would like to sit|would like a window seat|would like to have","",""," would like sit =>would like 뒤에는 to + 동사원형을 써요."
+"2-3c1","2-3","cond","너는 수업에 늦지 않는 게 좋겠다.","be late","You had better not be late for class.","had better not be late","had better not을 쓸 것;be late를 쓸 것;8단어로 쓸 것","8"," had not better =>부정은 had better not 순서예요. ;; had better not to =>had better not 뒤에는 동사원형 be를 써요."
+"2-3c2","2-3","cond","나는 어렸을 때 당근을 싫어하곤 했다.","hate, carrots","I used to hate carrots when I was young.|When I was young, I used to hate carrots.|I used to hate carrots when I was little.","used to hate","used to를 쓸 것;when을 쓸 것;9단어로 쓸 것","9"," used to hated =>used to 뒤에는 동사원형 hate를 써요."
+"2-3c3","2-3","cond","저는 당신과 함께 여행하고 싶어요.","travel","I would like to travel with you.","would like to travel","would like to를 쓸 것;travel을 쓸 것;7단어로 쓸 것 (줄임말 없이)","7"," would like travel =>would like 뒤에는 to travel을 써요."
+"2-6a1","2-6","arr","그는 매일 운동하는 것을 계속했다.","he / kept / exercising / every day","He kept exercising every day.","kept exercising","","",""
+"2-6a2","2-6","arr","도와줘서 고마워.","thank you / for / helping / me","Thank you for helping me.","for helping","","",""
+"2-6a3","2-6","arr","그녀는 노래를 잘한다.","she / is / good at / singing","She is good at singing.","good at singing","","",""
+"2-6f1","2-6","fix","책을 읽는 것은 너에게 좋다.","Read books are good for you.","Reading books is good for you.","reading books is","",""," read books =>주어 자리에는 동명사 Reading을 써요. ;; books are good =>동명사 주어는 하나로 보아 is를 써요."
+"2-6f2","2-6","fix","그는 패스트푸드 먹는 것을 그만두었다.","He gave up to eat fast food.","He gave up eating fast food.","gave up eating","",""," gave up to eat =>give up 뒤에는 동명사 eating을 써요."
+"2-6f3","2-6","fix","나는 중국어를 배우는 데 관심이 있다.","I am interested in learn Chinese.","I am interested in learning Chinese.","in learning","",""," in learn =>전치사 in 뒤에는 동명사 learning을 써요."
+"2-6k1","2-6","ko","나는 설거지를 끝냈다.","finish, wash the dishes","I finished washing the dishes.","finished washing","",""," finished to wash =>finish 뒤에는 동명사 washing을 써요."
+"2-6k2","2-6","ko","늦어서 미안해.","sorry for, be late","I am sorry for being late.|Sorry for being late.","for being late","",""," for be late =>전치사 for 뒤에는 동명사 being을 써요. ;; for late =>전치사 for 뒤에 being을 넣어요: for being late."
+"2-6k3","2-6","ko","일기를 쓰는 것은 나의 습관이다.","keep a diary, habit","Keeping a diary is my habit.|Writing a diary is my habit.","keeping a diary is|writing a diary is","",""," keep a diary is =>주어 자리에는 동명사 Keeping을 써요."
+"2-6c1","2-6","cond","그녀는 그 문제를 푸는 것을 포기했다.","give up, solve","She gave up solving the problem.","gave up solving","give up을 쓸 것;solve를 쓸 것;6단어로 쓸 것","6"," gave up to solve =>give up 뒤에는 동명사 solving을 써요."
+"2-6c2","2-6","cond","그는 사진 찍는 것에 관심이 있다.","be interested in, take pictures","He is interested in taking pictures.|He is interested in taking photos.","in taking","be interested in을 쓸 것;take pictures를 쓸 것;6단어로 쓸 것","6"," in take =>전치사 in 뒤에는 동명사 taking을 써요."
+"2-6c3","2-6","cond","영어로 말하는 것은 쉽지 않다.","speak, English","Speaking in English is not easy.|Talking in English is not easy.","speaking in english is|talking in english is","동명사로 시작할 것;6단어로 쓸 것 (줄임말 없이)","6"," speak in english is =>주어 자리에는 동명사 Speaking을 써요. ;; english are =>동명사 주어는 하나로 보아 is를 써요."
+"2-7a1","2-7","arr","저 깨진 창문을 봐.","look at / the / broken / window","Look at the broken window.","broken window","","",""
+"2-7a2","2-7","arr","벤치에 앉아 있는 소녀는 내 사촌이다.","the girl / sitting / on the bench / is / my cousin","The girl sitting on the bench is my cousin.","girl sitting","","",""
+"2-7a3","2-7","arr","그 경기는 정말 신났다.","the game / was / really / exciting","The game was really exciting.","exciting","","",""
+"2-7f1","2-7","fix","나는 수업 시간에 매우 지루했다.","I was very boring during the class.","I was very bored during the class.|I was very bored during class.","very bored","",""," was very boring =>지루함을 '느끼는' 사람은 bored를 써요. boring은 지루하게 '만드는' 쪽이에요."
+"2-7f2","2-7","fix","이것은 영어로 쓰인 책이다.","This is a book writing in English.","This is a book written in English.","book written","",""," book writing =>책은 '쓰인' 것이라 과거분사 written을 써요."
+"2-7f3","2-7","fix","너희 엄마와 이야기하고 있는 남자는 누구니?","Who is the man talked to your mom?","Who is the man talking to your mom?|Who is the man talking with your mom?","man talking","",""," man talked =>'이야기하고 있는'은 현재분사 talking이에요."
+"2-7k1","2-7","ko","나는 떨어지는 나뭇잎들을 보았다.","falling, leaves","I saw the falling leaves.|I saw falling leaves.|I watched the falling leaves.","falling leaves","",""," fallen leaves =>'떨어지고 있는'은 현재분사 falling이에요. fallen은 '이미 떨어진'이에요. ;; leafs =>leaf의 복수형은 leaves예요."
+"2-7k2","2-7","ko","그는 그 결과에 실망했다.","disappoint, result","He was disappointed with the result.|He was disappointed at the result.|He was disappointed by the result.|He was disappointed in the result.","was disappointed","",""," was disappointing =>실망을 '느끼는' 사람은 disappointed를 써요."
+"2-7k3","2-7","ko","중고차는 더 싸다.","use, car, cheap","Used cars are cheaper.|A used car is cheaper.","used cars|used car","",""," using car =>'사용된' 차는 과거분사 used로 써요."
+"2-7c1","2-7","cond","그 소식은 놀라웠다.","surprise","The news was surprising.","was surprising","surprise를 분사로 바꿔 쓸 것;4단어로 쓸 것","4"," was surprised =>소식이 놀라움을 '주는' 쪽이라 surprising을 써요. ;; news were =>news는 셀 수 없어서 was를 써요."
+"2-7c2","2-7","cond","나는 한국에서 만들어진 차를 가지고 있다.","make, Korea","I have a car made in Korea.","car made in korea","과거분사가 명사를 뒤에서 꾸미게 쓸 것;make를 쓸 것;7단어로 쓸 것","7"," car making =>차는 '만들어진' 것이라 made를 써요. ;; car maked =>make의 과거분사는 made예요."
+"2-7c3","2-7","cond","울고 있는 아기는 배가 고프다.","cry, hungry","The crying baby is hungry.","crying baby","현재분사를 쓸 것;cry를 쓸 것;5단어로 쓸 것","5"," cried baby =>'울고 있는'은 현재분사 crying이에요. ;; baby are =>아기는 한 명이라 is를 써요."
+"2-8a1","2-8","arr","나는 친구가 몇 명 있다.","I / have / a few / friends","I have a few friends.","a few friends","","",""
+"2-8a2","2-8","arr","병에 물이 거의 없다.","there / is / little / water / in the bottle","There is little water in the bottle.","little water","","",""
+"2-8a3","2-8","arr","(셔츠가 작아서) 다른 것을 보여 주세요.","please / show / me / another one","Please show me another one.","another one","","",""
+"2-8f1","2-8","fix","나는 돈이 많지 않다.","I don't have many money.","I don't have much money.","much money","",""," many money =>money는 셀 수 없어서 much를 써요."
+"2-8f2","2-8","fix","그녀는 고양이가 두 마리 있다. 하나는 하얗고 나머지 하나는 검다.","She has two cats. One is white, and another is black.","She has two cats. One is white, and the other is black.","the other is black","",""," another is =>둘 중 나머지 하나는 the other예요."
+"2-8f3","2-8","fix","교실에 학생이 몇 명 있다.","There are a little students in the classroom.","There are a few students in the classroom.","a few students","",""," a little students =>students는 셀 수 있어서 a few를 써요."
+"2-8k1","2-8","ko","나는 커피에 설탕을 조금 넣는다.","a little, sugar","I put a little sugar in my coffee.|I put a little sugar in coffee.|I add a little sugar to my coffee.","a little sugar","",""," a few sugar =>sugar는 셀 수 없어서 a little을 써요."
+"2-8k2","2-8","ko","그 마을에는 사람이 거의 살지 않는다.","few, village","Few people live in the village.|Few people live in that village.","few people","",""," little people =>people은 셀 수 있어서 few를 써요. ;; a few people =>'거의 없는'은 a 없이 few예요."
+"2-8k3","2-8","ko","너는 하루에 물을 얼마나 많이 마시니?","how much","How much water do you drink a day?|How much water do you drink every day?|How much water do you drink in a day?","how much water","",""," how many water =>water는 셀 수 없어서 How much를 써요."
+"2-8c1","2-8","cond","나는 모자가 세 개 있다. 하나는 빨간색, 또 하나는 파란색, 나머지 하나는 노란색이다.","hat","I have three hats. One is red, another is blue, and the other is yellow.","another is blue","one, another, the other를 쓸 것;red, blue, yellow 순서로 쓸 것","",""
+"2-8c2","2-8","cond","냉장고에 우유가 많지 않다.","milk, fridge","There is not much milk in the fridge.|There is not much milk in the refrigerator.","not much milk","much를 쓸 것;There is로 시작할 것;8단어로 쓸 것 (줄임말 없이)","8"," many milk =>milk는 셀 수 없어서 much를 써요. ;; there are not =>milk는 셀 수 없어서 There is를 써요."
+"2-8c3","2-8","cond","그녀는 책이 많다.","a lot of","She has a lot of books.","a lot of books","a lot of를 쓸 것;6단어로 쓸 것","6"," she have =>주어 she라 has를 써요. ;; a lot of book =>여러 권이니 books로 써요."
+"2-9a1","2-9","arr","날씨가 점점 더 따뜻해지고 있다.","it / is getting / warmer / and / warmer","It is getting warmer and warmer.","warmer and warmer","","",""
+"2-9a2","2-9","arr","이 휴대폰이 저것보다 훨씬 더 비싸다.","this phone / is / much / more expensive / than / that one","This phone is much more expensive than that one.","much more expensive","","",""
+"2-9a3","2-9","arr","높이 올라갈수록 더 추워진다.","the higher / you go / the colder / it gets","The higher you go, the colder it gets.","the higher you go the colder","","",""
+"2-9f1","2-9","fix","나의 언니는 나보다 훨씬 키가 크다.","My sister is very taller than me.","My sister is much taller than me.|My sister is much taller than I am.|My sister is far taller than me.|My sister is even taller than me.|My sister is a lot taller than me.","much taller|far taller|even taller|lot taller","",""," very taller =>비교급은 very가 아니라 much, even, far로 강조해요."
+"2-9f2","2-9","fix","연습을 더 할수록 더 잘하게 된다.","The more you practice, the good you get.","The more you practice, the better you get.|The more you practice, the better you become.","the better","",""," the good =>'the 비교급, the 비교급'이라 good의 비교급 better를 써요. ;; the more better =>better 자체가 비교급이라 more를 붙이지 않아요."
+"2-9f3","2-9","fix","하늘이 점점 더 어두워지고 있다.","The sky is getting dark and dark.","The sky is getting darker and darker.","darker and darker","",""," dark and dark =>'점점 더 ~한'은 비교급 and 비교급: darker and darker예요."
+"2-9k1","2-9","ko","빠를수록 더 좋다.","the sooner, the better","The sooner, the better.","the sooner the better","",""," the soon =>비교급 sooner를 써요."
+"2-9k2","2-9","ko","이 영화는 그 책보다 훨씬 더 재미있다.","much, interesting","This movie is much more interesting than the book.|This movie is far more interesting than the book.|This movie is even more interesting than the book.","more interesting than","",""," very more =>비교급은 much, even, far로 강조해요. ;; much interesting =>비교급 more interesting을 써요."
+"2-9k3","2-9","ko","그는 점점 더 키가 커지고 있다.","get, tall","He is getting taller and taller.","taller and taller","",""," more and more tall =>짧은 단어는 taller and taller로 써요."
+"2-9c1","2-9","cond","많이 웃을수록 더 행복해진다.","laugh, happy","The more you laugh, the happier you become.|The more you laugh, the happier you get.|The more you laugh, the happier you feel.","the happier","the 비교급, the 비교급을 쓸 것;laugh, happy를 쓸 것;8단어로 쓸 것","8"," the more happy =>happy의 비교급은 happier예요. ;; laugh the happy =>the 뒤에 비교급 happier를 써요."
+"2-9c2","2-9","cond","이 상자가 저 상자보다 훨씬 더 무겁다.","heavy","This box is much heavier than that box.|This box is much heavier than that one.|This box is far heavier than that box.|This box is even heavier than that box.","much heavier|far heavier|even heavier","비교급 강조 표현을 쓸 것;heavy를 쓸 것;8단어로 쓸 것","8"," very heavier =>비교급은 much, even, far로 강조해요. ;; more heavy =>heavy의 비교급은 heavier예요."
+"2-9c3","2-9","cond","그 시험은 점점 더 어려워졌다.","difficult","The test became more and more difficult.|The test got more and more difficult.|The exam became more and more difficult.","more and more difficult","비교급 and 비교급을 쓸 것;difficult를 쓸 것;7단어로 쓸 것","7"," difficulter =>긴 단어는 more and more difficult로 써요."
+"2-10a1","2-10","arr","비록 그는 피곤했지만 계속 일했다.","although / he / was tired / he / kept working","Although he was tired he kept working.|He kept working although he was tired.","although he was tired","","",""
+"2-10a2","2-10","arr","그녀는 노래와 춤 둘 다 잘한다.","she / is good at / both / singing / and / dancing","She is good at both singing and dancing.","both singing and dancing","","",""
+"2-10a3","2-10","arr","그 수프는 너무 뜨거워서 먹을 수 없었다.","the soup / was / so hot / that / I / couldn't eat it","The soup was so hot that I couldn't eat it.","so hot that","","",""
+"2-10f1","2-10","fix","너무 추워서 우리는 안에 있었다.","It was very cold that we stayed inside.","It was so cold that we stayed inside.","so cold that","",""," very cold that =>'너무 ~해서 …하다'는 so ~ that이에요."
+"2-10f2","2-10","fix","날씨가 맑았지만 우리는 집에 있었다.","Although it was sunny, but we stayed home.","Although it was sunny, we stayed home.|We stayed home although it was sunny.","sunny we stayed|home although it was sunny","",""," sunny but we =>although와 but을 함께 쓰지 않아요. 하나만 써요."
+"2-10f3","2-10","fix","너는 차나 커피 중 하나를 마실 수 있다.","You can have either tea and coffee.","You can have either tea or coffee.","either tea or coffee","",""," either tea and =>either A or B예요. and가 아니라 or를 써요."
+"2-10k1","2-10","ko","공부하지 않으면 너는 시험에 떨어질 것이다.","unless, fail","Unless you study, you will fail the test.|Unless you study, you will fail the exam.|You will fail the test unless you study.|You will fail the exam unless you study.","unless you study","",""," unless you do not study =>unless에 이미 '~하지 않으면'이 들어 있어서 not을 또 쓰지 않아요."
+"2-10k2","2-10","ko","내가 설거지하는 동안 그는 TV를 봤다.","while, wash the dishes","While I was washing the dishes, he watched TV.|He watched TV while I was washing the dishes.|While I washed the dishes, he watched TV.|He watched TV while I washed the dishes.","while i was washing|while i washed","",""," while i washing =>while 뒤에는 '주어 + 동사'가 와요: while I was washing."
+"2-10k3","2-10","ko","그는 똑똑할 뿐만 아니라 친절하다.","not only, but also","He is not only smart but also kind.|He is not only clever but also kind.","not only smart but also kind|not only clever but also kind","",""," smart but kind =>not only A but also B예요. also를 넣어요."
+"2-10c1","2-10","cond","그 영화는 너무 슬퍼서 나는 울었다.","sad, cry","The movie was so sad that I cried.","so sad that","so ~ that을 쓸 것;8단어로 쓸 것","8"," very sad that =>'너무 ~해서'는 so ~ that이에요. ;; too sad that =>'너무 ~해서 …했다'는 so ~ that이에요."
+"2-10c2","2-10","cond","비가 왔지만 우리는 축구를 했다.","rain, play soccer","Although it rained, we played soccer.|Although it was raining, we played soccer.","although it rained|although it was raining","Although로 시작할 것;play soccer를 쓸 것","",""," but we played =>although와 but을 함께 쓰지 않아요."
+"2-10c3","2-10","cond","민수와 지호 둘 다 축구를 좋아한다.","Minsu, Jiho","Both Minsu and Jiho like soccer.","both minsu and jiho like","both A and B를 쓸 것;6단어로 쓸 것","6"," jiho likes =>주어가 두 사람이라 like를 써요."
+"2-12a1","2-12","arr","내가 너라면 그에게 사과할 텐데.","if / I / were you / I / would / apologize to him","If I were you I would apologize to him.|I would apologize to him if I were you.","if i were you","","",""
+"2-12a2","2-12","arr","내가 돈이 많다면 집을 살 텐데.","if / I / had / a lot of money / I / would buy / a house","If I had a lot of money I would buy a house.|I would buy a house if I had a lot of money.","if i had","","",""
+"2-12a3","2-12","arr","그가 여기 있다면 우리를 도와줄 수 있을 텐데.","if / he / were here / he / could help / us","If he were here he could help us.|He could help us if he were here.","if he were here","","",""
+"2-12f1","2-12","fix","내가 새라면 하늘을 날 텐데.","If I am a bird, I would fly in the sky.","If I were a bird, I would fly in the sky.|If I were a bird, I could fly in the sky.","if i were a bird","",""," if i am a bird =>지금 사실과 반대되는 상상이라 were를 써요. ;; if i was a bird =>학교 시험에서는 가정법에 주어가 I여도 were를 써요."
+"2-12f2","2-12","fix","그의 번호를 안다면 그에게 전화할 텐데.","If I knew his number, I will call him.","If I knew his number, I would call him.|If I knew his number, I could call him.","i would call|i could call","",""," i will call =>가정법 과거에서는 will이 아니라 would를 써요."
+"2-12f3","2-12","fix","그녀가 시간이 있다면 우리와 함께할 텐데.","If she has time, she would join us.","If she had time, she would join us.","if she had time","",""," if she has time =>가정법 과거는 If 뒤에 과거형 had를 써요."
+"2-12k1","2-12","ko","내가 키가 더 크다면 농구를 할 텐데.","if, taller, play basketball","If I were taller, I would play basketball.|If I were taller, I could play basketball.","if i were taller","",""," if i am taller =>사실과 반대되는 상상이라 were를 써요. ;; i will play =>가정법 과거에서는 would를 써요."
+"2-12k2","2-12","ko","오늘이 일요일이라면 늦잠을 잘 텐데.","Sunday, sleep late","If today were Sunday, I would sleep late.|If it were Sunday today, I would sleep late.|If it were Sunday, I would sleep late.|If today were Sunday, I could sleep late.","were sunday","",""," is sunday =>사실과 반대되는 상상이라 were를 써요. ;; will sleep =>가정법 과거에서는 would를 써요."
+"2-12k3","2-12","ko","내가 그 답을 안다면 너에게 말해 줄 텐데.","know, answer","If I knew the answer, I would tell you.|If I knew the answer, I would tell it to you.|I would tell you if I knew the answer.","if i knew","",""," if i know =>가정법 과거는 If 뒤에 과거형 knew를 써요. ;; i will tell =>가정법 과거에서는 would를 써요."
+"2-12c1","2-12","cond","내가 너라면 그 재킷을 사지 않을 텐데.","buy, jacket","If I were you, I would not buy the jacket.|If I were you, I would not buy that jacket.","i would not buy","If I were you로 시작할 것;buy, jacket을 쓸 것","",""," i will not buy =>가정법 과거에서는 would를 써요."
+"2-12c2","2-12","cond","그가 더 열심히 공부한다면 시험에 통과할 수 있을 텐데.","study harder, pass","If he studied harder, he could pass the test.|If he studied harder, he could pass the exam.","if he studied harder","could를 쓸 것;study harder를 쓸 것;9단어로 쓸 것","9"," if he studies =>가정법 과거는 If 뒤에 과거형 studied를 써요. ;; he can pass =>가정법 과거에서는 could를 써요."
+"2-12c3","2-12","cond","내가 차가 있다면 너를 집까지 태워 줄 텐데.","give you a ride","If I had a car, I would give you a ride home.","if i had a car","가정법 과거를 쓸 것;give you a ride를 쓸 것;12단어로 쓸 것","12"," if i have a car =>가정법 과거는 If 뒤에 과거형 had를 써요. ;; i will give =>가정법 과거에서는 would를 써요."
+"3-1a1","3-1","arr","나는 두 시간째 공부하고 있다.","I / have been / studying / for / two hours","I have been studying for two hours.","have been studying","","",""
+"3-1a2","3-1","arr","내가 도착했을 때 그들은 이미 저녁을 먹은 뒤였다.","when / I arrived / they / had already / eaten / dinner","When I arrived they had already eaten dinner.|They had already eaten dinner when I arrived.","had already eaten","","",""
+"3-1a3","3-1","arr","그녀는 아침부터 계속 울고 있다.","she / has been / crying / since / this morning","She has been crying since this morning.","has been crying","","",""
+"3-1f1","3-1","fix","나는 아빠가 주셨던 펜을 잃어버렸다.","I lost the pen that my dad has given me.","I lost the pen that my dad had given me.|I lost the pen my dad had given me.","had given","",""," has given =>잃어버린 것보다 '먼저' 주신 일이라 과거완료 had given을 써요."
+"3-1f2","3-1","fix","어젯밤부터 계속 눈이 오고 있다.","It is snowing since last night.","It has been snowing since last night.","has been snowing","",""," it is snowing since =>과거부터 지금까지 계속되니 has been snowing으로 써요."
+"3-1f3","3-1","fix","우리가 역에 도착했을 때 기차는 이미 떠난 뒤였다.","When we got to the station, the train already left.","When we got to the station, the train had already left.|The train had already left when we got to the station.","had already left","",""," train already left =>도착보다 '먼저' 떠났으니 had already left로 써요."
+"3-1k1","3-1","ko","우리는 30분째 버스를 기다리고 있다.","wait for, bus","We have been waiting for the bus for thirty minutes.|We have been waiting for the bus for 30 minutes.|We have been waiting for a bus for 30 minutes.|We have been waiting for the bus for half an hour.","have been waiting","",""," are waiting for the bus for =>지금까지 계속되니 have been waiting으로 써요. ;; have been wait =>have been 뒤에는 -ing형 waiting을 써요."
+"3-1k2","3-1","ko","나는 전에 그를 만난 적이 있어서 그를 알아보았다.","had met, recognize","I recognized him because I had met him before.|Because I had met him before, I recognized him.","had met","",""," i have met =>알아본 것(과거)보다 먼저 만난 일이라 had met을 써요. ;; had meet =>meet의 p.p.는 met이에요."
+"3-1k3","3-1","ko","그녀는 한 시간째 피아노를 치고 있다.","play the piano","She has been playing the piano for an hour.|She has been playing the piano for one hour.","has been playing","",""," she have been =>주어 she라 has been이에요. ;; is playing the piano for =>지금까지 계속되니 has been playing으로 써요."
+"3-1c1","3-1","cond","그가 왔을 때 나는 숙제를 이미 끝낸 뒤였다.","finish, homework","When he came, I had finished my homework.","had finished","과거완료를 쓸 것;When으로 시작할 것;8단어로 쓸 것","8"," i have finished =>그가 온 것보다 먼저 끝냈으니 had finished를 써요."
+"3-1c2","3-1","cond","아기가 아침부터 계속 자고 있다.","sleep, since","The baby has been sleeping since this morning.","has been sleeping","현재완료 진행을 쓸 것;since를 쓸 것;8단어로 쓸 것","8"," is sleeping since =>지금까지 계속되니 has been sleeping으로 써요. ;; has been sleep =>has been 뒤에는 -ing형 sleeping을 써요."
+"3-1c3","3-1","cond","나는 그 책을 읽었기 때문에 결말을 알고 있었다.","ending","I knew the ending because I had read the book.","had read","because와 과거완료를 쓸 것;ending을 쓸 것;10단어로 쓸 것","10"," i have read =>결말을 안 것보다 먼저 읽었으니 had read를 써요. ;; had readed =>read의 p.p.는 read예요(모양이 같아요)."
+"3-2a1","3-2","arr","나는 더 열심히 공부했어야 했다.","I / should have / studied / harder","I should have studied harder.","should have studied","","",""
+"3-2a2","3-2","arr","그녀는 집에 간 것이 틀림없다.","she / must have / gone / home","She must have gone home.","must have gone","","",""
+"3-2a3","3-2","arr","그가 그런 말을 했을 리가 없다.","he / can't have / said / that","He can't have said that.","cannot have said","","",""
+"3-2f1","3-2","fix","너는 더 일찍 왔어야 했다.","You should have came earlier.","You should have come earlier.","should have come","",""," should have came =>have 뒤에는 p.p. come을 써요."
+"3-2f2","3-2","fix","그는 내 생일을 잊어버린 것이 틀림없다.","He must has forgotten my birthday.","He must have forgotten my birthday.","must have forgotten","",""," must has =>조동사 뒤에는 늘 have를 써요."
+"3-2f3","3-2","fix","나는 버스에서 지갑을 잃어버렸을지도 모른다.","I may lost my wallet on the bus.","I may have lost my wallet on the bus.|I might have lost my wallet on the bus.","have lost","",""," may lost =>지난 일에 대한 추측은 may have + p.p.예요."
+"3-2k1","3-2","ko","나는 우산을 가져왔어야 했다.","should have, bring","I should have brought an umbrella.|I should have brought my umbrella.","should have brought","",""," should have bringed =>bring의 p.p.는 brought예요. ;; should brought =>should 뒤에 have를 넣어요: should have brought."
+"3-2k2","3-2","ko","그들은 길을 잃었을지도 모른다.","might, get lost","They might have gotten lost.|They may have gotten lost.|They might have got lost.|They may have got lost.","have gotten lost|have got lost","",""," have get lost =>have 뒤에는 p.p. gotten(got)을 써요."
+"3-2k3","3-2","ko","그녀가 그 케이크를 다 먹었을 리가 없다.","can't have, eat","She can't have eaten the whole cake.|She can't have eaten all the cake.|She can't have eaten all of the cake.","cannot have eaten","",""," cannot have ate =>have 뒤에는 p.p. eaten을 써요."
+"3-2c1","3-2","cond","너는 그에게 사과했어야 했다.","apologize","You should have apologized to him.","should have apologized","should have p.p.를 쓸 것;apologize를 쓸 것;6단어로 쓸 것","6"," should apologize =>지난 일에 대한 후회는 should have apologized예요."
+"3-2c2","3-2","cond","그는 매우 배고팠던 것이 틀림없다.","hungry","He must have been very hungry.","must have been","must have p.p.를 쓸 것;6단어로 쓸 것","6"," must be very hungry =>지난 일에 대한 확신은 must have been이에요."
+"3-2c3","3-2","cond","그녀는 그 소식을 들었을지도 모른다.","hear, news","She may have heard the news.|She might have heard the news.","have heard","may 또는 might have p.p.를 쓸 것;6단어로 쓸 것","6"," have hear =>have 뒤에는 p.p. heard를 써요."
+"3-3a1","3-3","arr","나는 생일 선물로 시계를 받았다.","I / was given / a watch / for my birthday","I was given a watch for my birthday.","was given","","",""
+"3-3a2","3-3","arr","그 아기는 할머니가 돌보셨다.","the baby / was taken care of / by / her grandmother","The baby was taken care of by her grandmother.","was taken care of","","",""
+"3-3a3","3-3","arr","그 산은 눈으로 덮여 있다.","the mountain / is covered / with / snow","The mountain is covered with snow.","covered with","","",""
+"3-3f1","3-3","fix","그는 방을 청소하게 되었다. (누가 시켰다)","He was made clean the room.","He was made to clean the room.","was made to clean","",""," made clean =>make의 수동태에서는 동사원형을 to부정사로 바꿔요: was made to clean."
+"3-3f2","3-3","fix","그 개는 내 남동생이 돌봤다.","The dog was looked after my brother.","The dog was looked after by my brother.","looked after by","",""," after my =>구동사 look after 뒤에 by를 써요: looked after by."
+"3-3f3","3-3","fix","나는 과학에 관심이 있다.","I am interested at science.","I am interested in science.","interested in","",""," interested at =>be interested in이에요."
+"3-3k1","3-3","ko","그 편지는 나에게 보내졌다.","send, to","The letter was sent to me.","was sent to me","",""," was sent me =>물건이 주어인 수동태는 to me를 써요. ;; was send =>send의 p.p.는 sent예요."
+"3-3k2","3-3","ko","그 상자는 책으로 가득 차 있었다.","be filled with","The box was filled with books.","filled with","",""," filled by =>be filled with예요."
+"3-3k3","3-3","ko","그녀는 친구들에게 '퀸'이라고 불린다.","call, Queen","She is called Queen by her friends.","is called queen","",""," calls queen =>그녀가 '불리는' 쪽이라 is called예요."
+"3-3c1","3-3","cond","학생들은 운동장을 뛰게 되었다. (선생님이 시켰다)","make, run","The students were made to run on the playground.|The students were made to run around the playground.","were made to run","make의 수동태를 쓸 것;run을 쓸 것;9단어로 쓸 것","9"," were made run =>make의 수동태에서는 to run으로 써요."
+"3-3c2","3-3","cond","나는 선생님께 상을 받았다.","give, prize","I was given a prize by my teacher.|I was given an award by my teacher.","was given","give의 수동태를 쓸 것;I로 시작할 것;8단어로 쓸 것","8"," was gave =>give의 p.p.는 given이에요."
+"3-3c3","3-3","cond","그 소식에 모두가 놀랐다.","be surprised at","Everyone was surprised at the news.","surprised at","be surprised at을 쓸 것;Everyone으로 시작할 것;6단어로 쓸 것","6"," everyone were =>everyone은 단수로 보아 was를 써요. ;; was surprising =>놀람을 '느끼는' 쪽이라 surprised예요."
+"3-4a1","3-4","arr","이 문제는 너무 어려워서 내가 풀 수 없다.","this problem / is / too / difficult / for me / to solve","This problem is too difficult for me to solve.","too difficult for me to solve","","",""
+"3-4a2","3-4","arr","그녀는 그 상자를 들 만큼 힘이 세다.","she / is / strong / enough / to lift / the box","She is strong enough to lift the box.","strong enough to lift","","",""
+"3-4a3","3-4","arr","나를 도와주다니 너는 친절하구나.","it / is / kind / of you / to help / me","It is kind of you to help me.","kind of you to help","","",""
+"3-4f1","3-4","fix","우리가 운동하는 것은 중요하다.","It is important of us to exercise.","It is important for us to exercise.","for us to exercise","",""," of us =>important 같은 말 뒤 의미상 주어는 for us예요. of는 성격을 말할 때 써요."
+"3-4f2","3-4","fix","그는 운전할 만큼 나이가 들었다.","He is enough old to drive.","He is old enough to drive.","old enough to drive","",""," enough old =>enough는 형용사 뒤에 써요: old enough."
+"3-4f3","3-4","fix","그 커피는 너무 뜨거워서 마실 수 없다.","The coffee is so hot to drink.","The coffee is too hot to drink.","too hot to drink","",""," so hot to =>'너무 ~해서 …할 수 없다'는 too ~ to예요. ;; to drink it$=>문장 주어가 the coffee라 to drink 뒤에 it을 또 쓰지 않아요."
+"3-4k1","3-4","ko","매일 일기를 쓰는 것은 쉽지 않다.","it, keep a diary","It is not easy to keep a diary every day.|It is not easy to write a diary every day.","it is not easy to","",""," to keeping =>to 뒤에는 동사원형 keep을 써요. ;; keep a diary every day is =>긴 주어는 It으로 시작해서 뒤로 보내요: It is not easy to ~."
+"3-4k2","3-4","ko","그는 너무 피곤해서 숙제를 할 수 없었다.","too ~ to","He was too tired to do his homework.|He was too tired to do homework.","too tired to do","",""," so tired to =>'너무 ~해서 …할 수 없다'는 too ~ to예요. ;; very tired to =>'너무 ~해서 …할 수 없다'는 too ~ to예요."
+"3-4k3","3-4","ko","그런 말을 하다니 그는 어리석었다.","it, foolish, of","It was foolish of him to say that.|It was foolish of him to say so.","foolish of him to say","",""," foolish for him =>성격을 말할 땐 of him이에요."
+"3-4c1","3-4","cond","내가 일찍 일어나는 것은 어렵다.","get up","It is hard for me to get up early.|It is difficult for me to get up early.|It is hard for me to wake up early.|It is difficult for me to wake up early.","for me to get up|for me to wake up","It ~ for ~ to 구문을 쓸 것;9단어로 쓸 것","9"," of me =>hard 같은 말 뒤 의미상 주어는 for me예요. ;; for me getting =>for me 뒤에는 to부정사를 써요."
+"3-4c2","3-4","cond","그 방은 열 명이 들어갈 만큼 크다.","hold","The room is big enough to hold ten people.|The room is large enough to hold ten people.|The room is big enough to hold 10 people.","big enough to hold|large enough to hold","enough to를 쓸 것;hold를 쓸 것;9단어로 쓸 것","9"," enough big =>enough는 형용사 뒤에 써요: big enough."
+"3-4c3","3-4","cond","그 상자는 너무 무거워서 내가 들 수 없었다.","heavy, lift","The box was too heavy for me to lift.|The box was too heavy for me to carry.","too heavy for me to","too ~ to를 쓸 것;for me를 쓸 것;9단어로 쓸 것","9"," so heavy for me =>too ~ to를 써요. ;; to lift it =>주어가 the box라 lift 뒤에 it을 또 쓰지 않아요."
+"3-5a1","3-5","arr","음악을 들으면서 그는 공부했다.","listening to / music / he / studied","Listening to music he studied.|He studied listening to music.","listening to music","","",""
+"3-5a2","3-5","arr","피곤해서 나는 일찍 잤다.","feeling / tired / I / went to bed / early","Feeling tired I went to bed early.","feeling tired","","",""
+"3-5a3","3-5","arr","무엇을 해야 할지 몰라서 나는 선생님께 여쭤보았다.","not / knowing / what to do / I / asked / my teacher","Not knowing what to do I asked my teacher.","not knowing","","",""
+"3-5f1","3-5","fix","해변을 따라 걷다가 나는 조개껍데기를 발견했다.","Walked along the beach, I found a shell.","Walking along the beach, I found a shell.","walking along","",""," walked along =>분사구문은 -ing로 시작해요: Walking."
+"3-5f2","3-5","fix","그의 전화번호를 몰라서 나는 전화할 수 없었다.","Knowing not his phone number, I couldn't call him.","Not knowing his phone number, I couldn't call him.|Not knowing his number, I couldn't call him.","not knowing","",""," knowing not =>분사구문의 부정은 Not을 맨 앞에 써요: Not knowing."
+"3-5f3","3-5","fix","아파서 그녀는 집에 있었다.","Being sick, so she stayed home.","Being sick, she stayed home.","sick she stayed","",""," sick so =>분사구문에 이미 '~ 때문에' 뜻이 있어서 so를 쓰지 않아요."
+"3-5k1","3-5","ko","TV를 보면서 그녀는 저녁을 먹었다.","watch TV","Watching TV, she ate dinner.|Watching TV, she had dinner.|She ate dinner watching TV.|She had dinner watching TV.|She ate dinner while watching TV.|She had dinner while watching TV.","watching tv","",""," watched tv she =>분사구문은 -ing로 써요: Watching TV."
+"3-5k2","3-5","ko","그 소식을 듣고 그는 울기 시작했다.","hear, news","Hearing the news, he started to cry.|Hearing the news, he began to cry.|Hearing the news, he started crying.|Hearing the news, he began crying.","hearing the news","",""," heard the news he =>분사구문은 -ing로 시작해요: Hearing the news. ;; to hear the news =>분사구문은 -ing로 시작해요."
+"3-5k3","3-5","ko","돈이 없어서 나는 그 책을 살 수 없었다.","not having, money","Not having money, I couldn't buy the book.|Not having any money, I couldn't buy the book.|Not having enough money, I couldn't buy the book.","not having","",""," having not =>분사구문의 부정은 Not을 맨 앞에 써요."
+"3-5c1","3-5","cond","창밖을 보다가 나는 무지개를 보았다.","look out, rainbow","Looking out the window, I saw a rainbow.|Looking out of the window, I saw a rainbow.","looking out","분사구문으로 시작할 것;look out을 쓸 것","",""," looked out =>분사구문은 -ing로 시작해요: Looking out."
+"3-5c2","3-5","cond","늦게 일어나서 그는 버스를 놓쳤다.","get up, miss","Getting up late, he missed the bus.|Waking up late, he missed the bus.","getting up late|waking up late","분사구문으로 시작할 것;7단어로 쓸 것","7"," got up late he =>분사구문은 -ing로 시작해요: Getting up late."
+"3-5c3","3-5","cond","숙제를 끝내지 않아서 나는 밖에 나갈 수 없었다.","finish, go out","Not finishing my homework, I couldn't go out.|Not having finished my homework, I couldn't go out.","not finishing|not having finished","Not으로 시작하는 분사구문을 쓸 것;finish를 쓸 것","",""," finishing not =>부정은 Not을 맨 앞에 써요. ;; not finished my =>분사구문은 Not + -ing예요: Not finishing."
+"3-6a1","3-6","arr","나는 오늘 밤 외식하고 싶다.","I / feel like / eating out / tonight","I feel like eating out tonight.","feel like eating","","",""
+"3-6a2","3-6","arr","그녀는 일찍 일어나는 데 익숙하다.","she / is used to / getting up / early","She is used to getting up early.","used to getting up","","",""
+"3-6a3","3-6","arr","울어도 소용없다.","it / is / no use / crying","It is no use crying.","no use crying","","",""
+"3-6f1","3-6","fix","나는 곧 너를 만나기를 고대하고 있다.","I'm looking forward to see you soon.","I'm looking forward to seeing you soon.","forward to seeing","",""," forward to see =>look forward to의 to는 전치사라 seeing을 써요."
+"3-6f2","3-6","fix","그녀는 숙제하느라 바쁘다.","She is busy to do her homework.","She is busy doing her homework.","busy doing","",""," busy to do =>'~하느라 바쁘다'는 be busy -ing예요."
+"3-6f3","3-6","fix","제가 여기 앉아도 괜찮을까요?","Do you mind me to sit here?","Do you mind my sitting here?|Do you mind me sitting here?","my sitting|me sitting","",""," me to sit =>mind 뒤에는 동명사를 써요: my(me) sitting."
+"3-6k1","3-6","ko","공원에서 산책하는 게 어때?","how about, take a walk","How about taking a walk in the park?|How about going for a walk in the park?","how about taking|how about going","",""," how about take =>How about 뒤에는 -ing를 써요: taking."
+"3-6k2","3-6","ko","나는 혼자 사는 것에 익숙하지 않다.","be used to, live alone","I am not used to living alone.|I am not used to living by myself.","used to living","",""," used to live =>'~에 익숙하다'의 to는 전치사라 living을 써요."
+"3-6k3","3-6","ko","그가 늦게 온 것이 나를 화나게 했다.","his, come late","His coming late made me angry.|His being late made me angry.","his coming|his being","",""," he coming =>동명사의 의미상 주어는 소유격 his를 써요."
+"3-6c1","3-6","cond","우리는 너를 다시 만나기를 고대하고 있다.","look forward to","We are looking forward to seeing you again.","forward to seeing","look forward to를 쓸 것;8단어로 쓸 것 (줄임말 없이)","8"," forward to see =>look forward to 뒤에는 seeing을 써요."
+"3-6c2","3-6","cond","나는 오늘 공부하고 싶지 않다.","feel like","I don't feel like studying today.","feel like studying","feel like를 쓸 것;6단어로 쓸 것 (줄임말은 한 단어)","6"," feel like study =>feel like 뒤에는 -ing를 써요: studying. ;; feel like to study =>feel like 뒤에는 -ing를 써요."
+"3-6c3","3-6","cond","지난 일을 후회해도 소용없다.","regret, the past","It is no use regretting the past.","no use regretting","It is no use를 쓸 것;regret, the past를 쓸 것;7단어로 쓸 것","7"," no use to regret =>It is no use 뒤에는 -ing를 써요. ;; regreting =>regret의 -ing형은 t를 하나 더 써서 regretting이에요."
+"3-7a1","3-7","arr","그는 반에서 다른 어떤 학생보다 더 빠르다.","he / is / faster / than / any other / student / in his class","He is faster than any other student in his class.","than any other student","","",""
+"3-7a2","3-7","arr","서울은 한국에서 가장 큰 도시들 중 하나다.","Seoul / is / one of / the biggest / cities / in Korea","Seoul is one of the biggest cities in Korea.","one of the biggest cities","","",""
+"3-7a3","3-7","arr","제주에서 어떤 산도 한라산만큼 높지 않다.","no other mountain / in Jeju / is / as high as / Hallasan","No other mountain in Jeju is as high as Hallasan.","is as high as hallasan","","",""
+"3-7f1","3-7","fix","그녀는 반에서 다른 어떤 소녀보다 키가 크다.","She is taller than any other girls in her class.","She is taller than any other girl in her class.","any other girl","",""," any other girls =>any other 뒤에는 단수 명사 girl을 써요."
+"3-7f2","3-7","fix","그것은 파리에서 가장 유명한 건물들 중 하나다.","It is one of the most famous building in Paris.","It is one of the most famous buildings in Paris.","most famous buildings","",""," famous building in =>one of the 최상급 뒤에는 복수 명사 buildings를 써요."
+"3-7f3","3-7","fix","어떤 과목도 영어보다 더 재미있지 않다.","No other subject is more interesting as English.","No other subject is more interesting than English.","more interesting than","",""," interesting as =>비교급 뒤에는 than을 써요."
+"3-7k1","3-7","ko","시간은 다른 어떤 것보다 더 소중하다.","precious, anything else","Time is more precious than anything else.|Time is more precious than any other thing.","more precious than","",""," preciouser =>긴 단어는 more precious로 써요."
+"3-7k2","3-7","ko","그녀는 세계에서 가장 유명한 가수들 중 한 명이다.","one of","She is one of the most famous singers in the world.","one of the most famous singers","",""," famous singer in =>one of the 최상급 뒤에는 복수 명사 singers를 써요."
+"3-7k3","3-7","ko","우리 반의 어떤 학생도 지호만큼 영리하지 않다.","no other, smart","No other student in our class is as smart as Jiho.|No other student in my class is as smart as Jiho.","is as smart as jiho","",""," no other students =>No other 뒤에는 단수 명사 student를 써요. ;; as smarter as =>as ~ as 사이에는 원래 모양 smart를 써요."
+"3-7c1","3-7","cond","에베레스트산은 세계의 다른 어떤 산보다 높다.","high","Mount Everest is higher than any other mountain in the world.","higher than any other mountain","비교급 than any other를 쓸 것;11단어로 쓸 것","11"," any other mountains =>any other 뒤에는 단수 명사를 써요. ;; more high =>high의 비교급은 higher예요."
+"3-7c2","3-7","cond","어떤 계절도 봄보다 더 아름답지 않다.","season, spring","No other season is more beautiful than spring.","more beautiful than spring","No other로 시작할 것;비교급을 쓸 것;8단어로 쓸 것","8"," no other seasons =>No other 뒤에는 단수 명사 season을 써요. ;; beautiful as spring =>비교급을 쓰라는 조건이에요: more beautiful than."
+"3-7c3","3-7","cond","이것은 내가 읽은 가장 재미있는 책들 중 하나다.","have ever read","This is one of the most interesting books I have ever read.","most interesting books","one of the 최상급을 쓸 것;have ever read를 쓸 것;12단어로 쓸 것 (줄임말 없이)","12"," interesting book i =>one of the 최상급 뒤에는 복수 명사 books를 써요."
+"3-8a1","3-8","arr","너는 그가 어디 사는지 아니?","do you know / where / he / lives","Do you know where he lives?","where he lives","","",""
+"3-8a2","3-8","arr","나는 그녀가 올지 궁금하다.","I / wonder / if / she / will come","I wonder if she will come.","if she will come","","",""
+"3-8a3","3-8","arr","그도 나도 그 답을 몰랐다.","neither / he / nor / I / knew / the answer","Neither he nor I knew the answer.","neither he nor i","","",""
+"3-8f1","3-8","fix","역이 어디 있는지 알려 주시겠어요?","Can you tell me where is the station?","Can you tell me where the station is?|Could you tell me where the station is?","where the station is","",""," where is the station =>간접의문문은 '의문사 + 주어 + 동사' 순서예요: where the station is."
+"3-8f2","3-8","fix","나는 그가 무엇을 원하는지 모르겠다.","I don't know what does he want.","I don't know what he wants.","what he wants","",""," what does he =>간접의문문에는 does를 쓰지 않아요: what he wants. ;; what he want =>주어 he라 wants로 써요."
+"3-8f3","3-8","fix","나는 그에게 배고픈지 물었다.","I asked him that he was hungry.","I asked him if he was hungry.|I asked him whether he was hungry.","if he was hungry|whether he was hungry","",""," him that he =>'~인지'는 if나 whether를 써요."
+"3-8k1","3-8","ko","나는 그가 왜 화가 났는지 모른다.","why, angry","I don't know why he is angry.|I don't know why he was angry.|I don't know why he got angry.","why he is angry|why he was angry|why he got angry","",""," why is he =>간접의문문은 '의문사 + 주어 + 동사' 순서예요: why he is angry. ;; why was he =>간접의문문은 '의문사 + 주어 + 동사' 순서예요: why he was angry."
+"3-8k2","3-8","ko","그 공연이 몇 시에 시작하는지 아니?","what time, show, start","Do you know what time the show starts?|Do you know when the show starts?","the show starts","",""," does the show start =>간접의문문은 '주어 + 동사' 순서예요: the show starts. ;; the show start =>주어 the show라 starts로 써요."
+"3-8k3","3-8","ko","그는 가수가 아니라 배우다.","not A but B, actor","He is not a singer but an actor.","not a singer but an actor","",""," but a actor =>actor는 모음 소리로 시작해서 an을 써요."
+"3-8c1","3-8","cond","그녀가 몇 살인지 알려 줄래?","how old","Can you tell me how old she is?","how old she is","간접의문문을 쓸 것;Can you tell me로 시작할 것;8단어로 쓸 것","8"," how old is she =>간접의문문은 '주어 + 동사' 순서예요: how old she is."
+"3-8c2","3-8","cond","나는 내일 비가 올지 궁금하다.","wonder, rain","I wonder whether it will rain tomorrow.","whether it will rain","whether를 쓸 것;wonder를 쓸 것;7단어로 쓸 것","7"," whether will it =>간접의문문은 '주어 + 동사' 순서예요: whether it will rain."
+"3-8c3","3-8","cond","민수도 지호도 그 파티에 오지 않았다.","Minsu, Jiho","Neither Minsu nor Jiho came to the party.","neither minsu nor jiho","neither A nor B를 쓸 것;8단어로 쓸 것","8"," neither minsu or =>neither A nor B예요. or가 아니라 nor를 써요. ;; did not come =>neither에 이미 부정 뜻이 있어서 not을 또 쓰지 않아요."
+"3-9a1","3-9","arr","내가 원하는 것은 새 자전거다.","what / I / want / is / a new bike","What I want is a new bike.","what i want is","","",""
+"3-9a2","3-9","arr","나는 우리가 처음 만난 날을 기억한다.","I / remember / the day / when / we / first met","I remember the day when we first met.","day when we first met","","",""
+"3-9a3","3-9","arr","그것이 내가 늦은 이유다.","that / is / the reason / why / I / was late","That is the reason why I was late.","reason why i was late","","",""
+"3-9f1","3-9","fix","이곳은 우리가 축구를 했던 공원이다.","This is the park which we played soccer.","This is the park where we played soccer.|This is the park in which we played soccer.","park where we|park in which we","",""," park which we =>장소 뒤에서 '~하는 곳'은 관계부사 where를 써요."
+"3-9f2","3-9","fix","나는 그가 말한 것을 믿을 수 없다.","I can't believe that he said.","I can't believe what he said.","believe what he said","",""," believe that he said =>'~한 것'은 what을 써요."
+"3-9f3","3-9","fix","네가 그것을 푼 방법을 말해 줘.","Tell me the way how you solved it.","Tell me how you solved it.|Tell me the way you solved it.","me how you|the way you","",""," the way how =>the way와 how는 함께 쓰지 않아요. 둘 중 하나만 써요."
+"3-9k1","3-9","ko","이곳은 우리 아빠가 일하시는 회사다.","company, where","This is the company where my dad works.|This is the company where my father works.","where my dad works|where my father works","",""," which my dad works =>장소 뒤 '~하는 곳'은 where를 써요. ;; my dad work =>주어 my dad라 works로 써요."
+"3-9k2","3-9","ko","나는 네가 만든 것이 마음에 든다.","what, make","I like what you made.","what you made","",""," that you made =>'~한 것'은 what을 써요. ;; the thing what =>what 앞에는 명사를 쓰지 않아요."
+"3-9k3","3-9","ko","나에게는 형이 한 명 있는데, 그는 의사다.","brother, who","I have a brother, who is a doctor.|I have an older brother, who is a doctor.","who is a doctor","",""," that is a doctor =>계속적 용법(쉼표 뒤)에는 that을 쓰지 않고 who를 써요. ;; which is a doctor =>사람이니 who를 써요."
+"3-9c1","3-9","cond","오늘 네가 배운 것을 나에게 말해 줘.","learn","Tell me what you learned today.|Tell me what you learnt today.","what you learned|what you learnt","what을 쓸 것;6단어로 쓸 것","6"," that you learned =>'~한 것'은 what을 써요."
+"3-9c2","3-9","cond","겨울은 우리가 스키를 타러 갈 수 있는 계절이다.","season, go skiing","Winter is the season when we can go skiing.","season when we can","관계부사 when을 쓸 것;go skiing을 쓸 것;9단어로 쓸 것","9"," season which we =>시간 뒤 '~하는 때'는 when을 써요."
+"3-9c3","3-9","cond","그녀는 나에게 그 책을 주었는데, 그것은 아주 재미있었다.","which, interesting","She gave me the book, which was very interesting.","which was very interesting","계속적 용법의 which를 쓸 것;9단어로 쓸 것","9"," that was very =>계속적 용법(쉼표 뒤)에는 that을 쓰지 않아요. which를 써요."
+"3-10a1","3-10","arr","내가 일찍 일어났더라면 버스를 탔을 텐데.","if / I / had gotten up / early / I / would have caught / the bus","If I had gotten up early I would have caught the bus.|I would have caught the bus if I had gotten up early.","had gotten up","","",""
+"3-10a2","3-10","arr","내가 날 수 있다면 좋을 텐데.","I / wish / I / could / fly","I wish I could fly.","wish i could fly","","",""
+"3-10a3","3-10","arr","그는 마치 부자인 것처럼 말한다.","he / talks / as if / he / were / rich","He talks as if he were rich.","as if he were rich","","",""
+"3-10f1","3-10","fix","내가 진실을 알았더라면 너에게 말했을 텐데.","If I had known the truth, I would tell you.","If I had known the truth, I would have told you.","would have told","",""," i would tell =>과거 사실과 반대이니 would have told로 써요."
+"3-10f2","3-10","fix","내가 영어를 잘 말할 수 있으면 좋을 텐데.","I wish I can speak English well.","I wish I could speak English well.","wish i could speak","",""," wish i can =>I wish 뒤에는 과거형 could를 써요."
+"3-10f3","3-10","fix","그녀는 마치 여왕인 것처럼 행동한다.","She acts as if she is a queen.","She acts as if she were a queen.","as if she were","",""," as if she is =>사실과 반대이니 as if 뒤에 were를 써요."
+"3-10k1","3-10","ko","네가 나에게 전화했더라면 나는 너를 도왔을 텐데.","had called, would have","If you had called me, I would have helped you.","if you had called","",""," if you called me =>과거 사실과 반대이니 If you had called로 써요. ;; i would help =>과거 사실과 반대이니 would have helped로 써요."
+"3-10k2","3-10","ko","나에게 남동생이 있으면 좋을 텐데.","I wish","I wish I had a younger brother.|I wish I had a little brother.|I wish I had a brother.","wish i had","",""," wish i have =>I wish 뒤에는 과거형 had를 써요."
+"3-10k3","3-10","ko","그는 마치 모든 것을 아는 것처럼 말한다.","as if, know","He talks as if he knew everything.|He speaks as if he knew everything.","as if he knew","",""," as if he knows =>사실과 반대이니 as if 뒤에 과거형 knew를 써요."
+"3-10c1","3-10","cond","내가 그 시험에 합격했더라면 좋았을 텐데.","pass","I wish I had passed the test.|I wish I had passed the exam.","wish i had passed","I wish + had p.p.를 쓸 것;7단어로 쓸 것","7"," wish i passed =>과거에 대한 아쉬움은 I wish + had passed예요."
+"3-10c2","3-10","cond","비가 오지 않았더라면 우리는 소풍을 갔을 텐데.","go on a picnic","If it had not rained, we would have gone on a picnic.","would have gone","가정법 과거완료를 쓸 것;go on a picnic을 쓸 것","",""," would have went =>have 뒤에는 p.p. gone을 써요. ;; if it did not rain =>과거 사실과 반대이니 If it had not rained로 써요."
+"3-10c3","3-10","cond","그녀는 마치 나를 모르는 것처럼 행동했다.","act","She acted as if she didn't know me.","as if she did not know","as if를 쓸 것;act를 쓸 것","",""," as if she does not know =>as if 뒤에는 과거형을 써요."
+"3-11a1","3-11","arr","그는 피곤하다고 말했다.","he / said / that / he / was / tired","He said that he was tired.","he was tired","","",""
+"3-11a2","3-11","arr","나는 그녀가 정직하다고 생각했다.","I / thought / that / she / was / honest","I thought that she was honest.","she was honest","","",""
+"3-11a3","3-11","arr","선생님은 물이 100도에서 끓는다고 말씀하셨다.","the teacher / said / that / water / boils / at 100 degrees","The teacher said that water boils at 100 degrees.","water boils","","",""
+"3-11f1","3-11","fix","나는 그가 거짓말하고 있다는 것을 알았다.","I knew that he is lying.","I knew that he was lying.|I knew he was lying.","he was lying","",""," he is lying =>주절이 과거(knew)라 that절도 과거 was로 맞춰요."
+"3-11f2","3-11","fix","우리는 지구가 태양 주위를 돈다는 것을 배웠다.","We learned that the earth went around the sun.","We learned that the earth goes around the sun.","earth goes","",""," earth went =>늘 맞는 사실은 주절이 과거여도 현재형 goes를 써요."
+"3-11f3","3-11","fix","그녀는 나에게 배고프다고 말했다.","She said me that she was hungry.","She told me that she was hungry.|She told me she was hungry.|She said to me that she was hungry.","told me|said to me","",""," said me =>'~에게 말했다'는 told me 또는 said to me예요."
+"3-11k1","3-11","ko","그는 나에게 다음 날 오겠다고 말했다.","tell, would, the next day","He told me that he would come the next day.|He told me he would come the next day.","he would come","",""," he will come =>주절이 과거(told)라 will을 would로 맞춰요."
+"3-11k2","3-11","ko","나는 그녀가 그 일을 끝냈다고 생각했다.","think, had finished","I thought that she had finished the work.|I thought she had finished the work.|I thought that she had finished the job.|I thought she had finished the job.","she had finished","",""," she has finished =>생각한 것(과거)보다 먼저 끝냈으니 had finished로 맞춰요."
+"3-11k3","3-11","ko","엄마는 나에게 피곤하냐고 물으셨다.","ask, if","My mom asked me if I was tired.|My mother asked me if I was tired.|My mom asked me whether I was tired.|My mother asked me whether I was tired.","if i was tired|whether i was tired","",""," if i am tired =>주절이 과거(asked)라 was로 맞춰요. ;; are you tired =>전하는 말에서는 '주어 + 동사' 순서로 바꿔요: if I was tired."
+"3-11c1","3-11","cond","그는 축구를 좋아한다고 말했다.","like, soccer","He said that he liked soccer.","he liked soccer","said that을 쓸 것;6단어로 쓸 것","6"," he likes soccer =>주절이 과거(said)라 liked로 맞춰요."
+"3-11c2","3-11","cond","그녀는 자기가 시험에 합격할 거라고 나에게 말했다.","pass, test","She told me that she would pass the test.|She told me that she would pass the exam.","she would pass","told me를 쓸 것;would를 쓸 것;9단어로 쓸 것","9"," she will pass =>주절이 과거(told)라 would로 맞춰요."
+"3-11c3","3-11","cond","나는 그가 이미 떠났다는 것을 알았다.","already, leave","I knew that he had already left.","had already left","과거완료를 쓸 것;already를 쓸 것;7단어로 쓸 것","7"," has already left =>안 것(과거)보다 먼저 떠났으니 had already left예요."
+"3-12a1","3-12","arr","나는 정말로 네 도움이 필요하다.","I / do / need / your help","I do need your help.","do need","","",""
+"3-12a2","3-12","arr","나는 그렇게 아름다운 곳을 본 적이 없다.","never / have / I / seen / such a beautiful place","Never have I seen such a beautiful place.","never have i seen","","",""
+"3-12a3","3-12","arr","(I'm tired.에 대답하며) 나도 그래.","so / am / I","So am I.","so am i","","",""
+"3-12f1","3-12","fix","내가 반지를 찾은 곳은 바로 공원이었다.","It was in the park which I found the ring.","It was in the park that I found the ring.","park that i found","",""," park which i =>It was ~ that 강조 구문에는 that을 써요."
+"3-12f2","3-12","fix","나는 그렇게 맛있는 음식을 먹어 본 적이 없다.","Never I have eaten such delicious food.","Never have I eaten such delicious food.","never have i eaten","",""," never i have =>Never가 앞에 오면 순서가 바뀌어요: Never have I eaten."
+"3-12f3","3-12","fix","그는 당근을 좋아하지 않고, 나도 그렇다.","He doesn't like carrots, and so do I.","He doesn't like carrots, and neither do I.|He doesn't like carrots, and I don't either.","neither do i|i do not either","",""," so do i =>부정문에 '나도 그렇지 않다'는 neither do I예요."
+"3-12k1","3-12","ko","그 꽃병을 깬 사람은 바로 내 남동생이었다.","It was ~ that, vase","It was my brother that broke the vase.|It was my brother who broke the vase.|It was my little brother that broke the vase.|It was my younger brother that broke the vase.|It was my little brother who broke the vase.|It was my younger brother who broke the vase.","it was my","",""," it is my brother =>지난 일이니 It was로 써요. ;; breaked =>break의 과거형은 broke예요."
+"3-12k2","3-12","ko","그는 정말로 열심히 공부했다.","did","He did study hard.|He really did study hard.","did study","",""," did studied =>강조의 did 뒤에는 동사원형 study를 써요. ;; does study =>지난 일이니 did를 써요."
+"3-12k3","3-12","ko","(I can't swim.에 대답하며) 나도 못 해.","neither","Neither can I.|Me neither.","neither can i|me neither","",""," so can i =>부정에 '나도 그래'는 Neither can I예요. ;; neither i can =>Neither 뒤에는 '동사 + 주어' 순서예요: Neither can I."
+"3-12c1","3-12","cond","내가 너를 처음 만난 것은 바로 2020년이었다.","It was ~ that","It was in 2020 that I first met you.","in 2020 that i first met","It was ~ that을 쓸 것;9단어로 쓸 것","9"," is in 2020 =>지난 일이니 It was로 써요. ;; 2020 which =>강조 구문에는 that을 써요."
+"3-12c2","3-12","cond","나는 그런 이야기를 들어 본 적이 없다.","never, hear","Never have I heard such a story.","never have i heard","Never로 시작할 것;have heard를 쓸 것;7단어로 쓸 것","7"," never i have =>Never가 앞에 오면 순서가 바뀌어요: Never have I heard."
+"3-12c3","3-12","cond","(I love pizza.에 대답하며) 나도 그래.","so","So do I.","so do i","So로 시작할 것;3단어로 쓸 것","3"," so am i =>love는 일반동사라 So do I예요. ;; so i do =>'나도 그래'는 So do I 순서예요."
 </script>
 <script>
 /* ===== 중등 문법 쓰기 훈련: 화면·채점·기록 ===== */
@@ -352,7 +771,8 @@ const CONTR=[
   [/\b(do|does|did|is|are|was|were|have|has|had|could|should|would|must|need)n't\b/g,'$1 not'],
   [/\bi'm\b/g,'i am'],[/\b(you|we|they)'re\b/g,'$1 are'],
   [/\b(i|you|we|they)'ve\b/g,'$1 have'],[/\b(i|you|he|she|it|we|they)'ll\b/g,'$1 will'],
-  [/\b(that|there|what|where)'s\b/g,'$1 is']
+  [/\b(that|there|what|where)'s\b/g,'$1 is'],
+  [/\b(i|you|he|she|we|they)'d better\b/g,'$1 had better'],[/\b(i|you|he|she|we|they)'d like\b/g,'$1 would like']
 ];
 function normBase(s){
   s=String(s||'').toLowerCase().replace(/[‘’ʼ`´]/g,"'").replace(/[“”]/g,'"');
@@ -383,6 +803,16 @@ function align(a,b){
   }
   return {d:D[n][m], ops:ops.reverse()};
 }
+/* 실수 패턴: 보통은 포함 여부. ^로 시작하면 문장 맨 앞, $로 끝나면 문장 맨 끝에서만 찾음 */
+function misHit(pv,p){
+  let s=p.trim(); const st=s.startsWith('^'), en=s.endsWith('$');
+  if(st) s=s.slice(1).trim(); if(en) s=s.slice(0,-1).trim();
+  const body=pv.trim();
+  if(st&&en) return body===s;
+  if(st) return (body+' ').startsWith(s+' ');
+  if(en) return (' '+body).endsWith(' '+s);
+  return pv.includes(p);
+}
 const rawWords=s=>String(s||'').replace(/[.,!?;:"()]/g,' ').trim().split(/\s+/).filter(Boolean).length;
 
 function grade(q, raw, strict){
@@ -409,7 +839,7 @@ function grade(q, raw, strict){
   const seen=new Set();
   if(best.al.d>0) normVariants(raw).forEach(v=>{
     const pv=' '+v+' ';
-    q.mis.forEach(x=>{ if(pv.includes(x.p) && !seen.has(x.m)){ seen.add(x.m); res.notes.push(x.m); } });
+    q.mis.forEach(x=>{ if(misHit(pv,x.p) && !seen.has(x.m)){ seen.add(x.m); res.notes.push(x.m); } });
   });
   if(res.score<2 && !coreOk && q.core.length && !seen.size) res.notes.push('이번 문제의 핵심 표현이 빠졌거나 달라요: '+q.core.map(c=>'"'+c+'"').join(' 또는 '));
   if(res.score<2 && !seen.size){
