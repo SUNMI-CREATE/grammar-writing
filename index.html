@@ -160,6 +160,32 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand)}
 .err{color:var(--warn);font-size:14.5px;min-height:1em;margin-top:8px}
 .foot{font-size:13.5px;color:var(--sub);text-align:center;margin-top:20px;line-height:1.7}
 @media (max-width:420px){ .card{padding:16px} h1{font-size:22px} .big{font-size:38px} }
+/* 플래너 */
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.opt{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:42px}
+.opt.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+.opts.days .opt{flex:1;min-width:38px;padding:8px 0}
+input[type=date]{padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;background:var(--surface);color:var(--ink)}
+.psum{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.6}
+.today{border:2px solid var(--brand)}
+.today .tl{font-size:14px;font-weight:700;color:var(--brand-ink);margin:0 0 6px}
+.todo{list-style:none;margin:0 0 10px;padding:0}
+.todo li{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:16px}
+.todo li .bx{width:20px;height:20px;border:2px solid var(--line-strong);border-radius:6px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.todo li.ok{color:var(--sub);text-decoration:line-through}
+.todo li.ok .bx{background:var(--ok);border-color:var(--ok);color:#fff}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px}
+.wk .h{color:var(--sub);font-weight:600}
+.wk .d{border:1px solid var(--line);border-radius:8px;padding:6px 0;min-height:32px;font-weight:700}
+.wk .d.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok-ink)}
+.wk .d.plan{background:var(--brand-soft);border-color:var(--brand-mid);color:var(--brand-ink)}
+.wk .d.now{background:var(--brand-soft);border:2px solid var(--brand);color:var(--brand-ink);font-size:12px}
+.wk .d.miss{background:var(--mid-soft);border-color:var(--mid);color:var(--mid-ink)}
+.wk .d.rest{color:var(--sub);font-weight:400}
+.prog{height:10px;background:var(--muted);border-radius:5px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:var(--brand);border-radius:5px}
+.legend{font-size:13px;color:var(--sub);text-align:center;margin-top:8px}
+.moved{font-size:14px;color:var(--mid-ink);background:var(--mid-soft);border-radius:10px;padding:8px 10px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -922,7 +948,7 @@ function showHome(){
 function showTopics(){
   const g=S.grade||1;
   const list=TOPICS.filter(t=>t.g===g);
-  render('<h2>문법 주제 고르기</h2>'+
+  render(todayCard()+'<h2>문법 주제 고르기</h2>'+
     '<p class="note">시중 중학 문법책(문제집) 순서예요. 학년은 안내일 뿐, 아무 주제나 골라도 돼요.</p>'+
     '<div class="tabs">'+[1,2,3].map(x=>'<button data-g="'+x+'" class="'+(x===g?'on':'')+'">중'+x+'</button>').join('')+'</div>'+
     '<div class="topics">'+list.map(t=>{
@@ -931,6 +957,7 @@ function showTopics(){
         '<span class="no">'+t.no+'</span><span class="bd"><b>'+esc(t.nm)+'</b><small>'+esc(t.rg)+'</small>'+
         (t.note?'<small>📘 '+esc(t.note)+'</small>':'')+'</span><span class="stt '+k+'">'+lb+'</span></button>';
     }).join('')+'</div>');
+  bindToday();
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ S.grade=+b.dataset.g; save(); showTopics(); });
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ if(BY_TOPIC[b.dataset.t]) showIntro(b.dataset.t); });
 }
@@ -1159,6 +1186,160 @@ function showRecords(){
     };
     rd.readAsText(file);
   };
+}
+
+/* ---------- 공부 플래너 ---------- */
+/* p.plan = {g:학년, days:[요일 0=일~6=토], per:하루 주제 수, exam:'YYYY-MM-DD'|'', start:'YYYY-MM-DD'}
+   계획표를 미리 저장하지 않고, 그날그날 '아직 안 끝낸 주제'를 문제집 순서대로 다음 공부하는 날에 배치한다.
+   그래서 못 한 날의 주제는 저절로 다음 공부하는 날로 넘어간다. */
+const WD=['일','월','화','수','목','금','토'], WEEK=[1,2,3,4,5,6,0];
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const addD=(d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+const md=d=>(d.getMonth()+1)+'/'+d.getDate()+' ('+WD[d.getDay()]+')';
+function planInfo(p){
+  const pl=p.plan; if(!pl) return null;
+  const today=dk(new Date());
+  const list=TOPICS.filter(t=>t.g===pl.g);
+  const ss=p.sessions.filter(s=>dk(new Date(s.t))>=pl.start);
+  const doneDay={}; /* 주제 → 끝낸 날 */
+  ss.forEach(s=>{ if(s.mode==='normal' && list.some(t=>t.id===s.topic) && !doneDay[s.topic]) doneDay[s.topic]=dk(new Date(s.t)); });
+  const studied={}; ss.forEach(s=>studied[dk(new Date(s.t))]=true);
+  const doneToday=list.filter(t=>doneDay[t.id]===today);
+  const remain=list.filter(t=>!doneDay[t.id]);
+  const isDay=d=>pl.days.includes(d.getDay());
+  /* 오늘 할 일 */
+  const tday=isDay(new Date());
+  const tTopics=doneToday.concat(remain.slice(0, Math.max(0, pl.per-doneToday.length)));
+  const wrongN=Object.keys(p.wrong).filter(id=>Q[id]).length;
+  const retryToday=ss.some(s=>s.mode==='retry' && dk(new Date(s.t))===today);
+  const items=tTopics.map(t=>({k:'t', t, ok:doneDay[t.id]===today}));
+  if(wrongN||retryToday) items.push({k:'r', n:Math.min(3,wrongN), ok:retryToday});
+  const allOk=items.length>0 && items.every(x=>x.ok);
+  /* 앞으로의 계획: 오늘 분량을 아직 다 안 했으면 오늘부터 */
+  let q=remain.slice(); const up=[];
+  let d=new Date(); if(tday){ q=q.slice(Math.max(0, pl.per-doneToday.length)); }
+  for(let i=1; i<370 && (q.length || up.length<1); i++){
+    const x=addD(d,i); if(!isDay(x)) continue;
+    if(!q.length){ up.push({d:x, nm:'다시 볼 문장 복습'}); break; }
+    const take=q.splice(0,pl.per); up.push({d:x, nm:take.map(t=>t.nm).join(', '), last:!q.length});
+  }
+  const lastTopicDay=(()=>{ const u=up.filter(x=>x.last).pop(); if(u) return u.d; return remain.length?new Date():null; })();
+  /* 이번 주 (월~일) */
+  const now=new Date(); const mon=addD(now, -((now.getDay()+6)%7));
+  const week=WEEK.map((_,i)=>{ const x=addD(mon,i), k=dk(x);
+    let c='rest', tx='·';
+    if(k===today){ c=allOk?'done':'now'; tx=allOk?'✓':(tday?'오늘':'·'); if(!tday && !studied[k]) c='rest'; if(!tday&&studied[k]){c='done';tx='✓';} }
+    else if(k<today){ if(studied[k]){c='done';tx='✓';} else if(isDay(x) && k>=pl.start){c='miss';tx='!';} }
+    else if(isDay(x)){ c='plan'; tx='○'; }
+    return {x,k,c,tx}; });
+  const missed=week.filter(w=>w.c==='miss');
+  const planDays=week.filter(w=>isDay(w.x) && w.k>=pl.start);
+  const weekDone=planDays.filter(w=>w.c==='done').length;
+  /* 시험 날짜 */
+  let exam=null;
+  if(pl.exam){ const e=pd(pl.exam); const left=Math.round((e-pd(today))/86400000);
+    exam={e, left, ok: !remain.length || (lastTopicDay && dk(lastTopicDay)<pl.exam)}; }
+  return {pl, list, remain, doneN:list.length-remain.length, tday, items, allOk, up, week, missed, planDays, weekDone, exam, wrongN, lastTopicDay};
+}
+function nextStudyDay(pl){ for(let i=1;i<8;i++){ const x=addD(new Date(),i); if(pl.days.includes(x.getDay())) return x; } return null; }
+function weekHTML(I){
+  return '<div class="wk">'+WEEK.map(w=>'<div class="h">'+WD[w]+'</div>').join('')+I.week.map(w=>'<div class="d '+w.c+'">'+w.tx+'</div>').join('')+'</div>';
+}
+function todayCard(){
+  const p=P(); const I=planInfo(p);
+  if(!I) return '<div class="card"><h3 style="margin-top:0">📅 공부 계획 세우기</h3><p class="note">요일과 하루 분량을 정하면, 날마다 할 주제를 문제집 순서대로 알려 줘요.</p>'+
+    '<button class="btn wide" id="mkplan">계획 세우기</button></div>';
+  const d=new Date();
+  let h='<div class="card today"><p class="tl">오늘 할 일 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')</p>';
+  if(!I.tday && !I.items.some(x=>x.ok)){
+    const nx=nextStudyDay(I.pl), u=I.up[0];
+    h+='<p style="margin:0 0 8px">오늘은 쉬는 날이에요.'+(nx&&u?'<br><span class="note">다음 공부: '+md(u.d)+' · '+esc(u.nm)+'</span>':'')+'</p>';
+    if(I.remain.length) h+='<button class="btn wide" id="ahead">그래도 미리 하기</button>';
+  }else if(!I.items.length){
+    h+='<p style="margin:0 0 8px">계획한 주제를 모두 끝냈어요! 👏<br><span class="note">새 학년 계획을 세우거나 원하는 주제를 골라 풀어요.</span></p>';
+  }else{
+    h+='<ul class="todo">'+I.items.map(x=>'<li class="'+(x.ok?'ok':'')+'"><span class="bx">'+(x.ok?'✓':'')+'</span>'+
+      (x.k==='t'?esc('중'+x.t.g+' · '+x.t.no+'. '+x.t.nm)+' 8문제':'다시 볼 문장 '+(x.ok?'':x.n+'개'))+'</li>').join('')+'</ul>';
+    h+=I.allOk?'<p style="margin:0 0 8px;font-weight:700;color:var(--ok)">오늘 할 일을 다 했어요! 👏</p>':'<button class="btn primary wide" id="todo">바로 시작</button>';
+  }
+  h+='</div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="note" style="margin:0">이번 주 · '+I.planDays.length+'일 중 '+I.weekDone+'일 했어요</span>'+
+    '<button class="btn sm ghost" id="myplan" style="min-height:32px;padding:4px 8px">내 계획 ›</button></div>'+weekHTML(I)+'</div>';
+  return h;
+}
+function bindToday(){
+  const p=P();
+  const mk=document.getElementById('mkplan'); if(mk) mk.onclick=()=>showPlanSetup();
+  const mp=document.getElementById('myplan'); if(mp) mp.onclick=()=>showPlan();
+  const go=()=>{ const I=planInfo(p); const x=I.items.find(y=>!y.ok) || (I.remain[0]&&{k:'t',t:I.remain[0]});
+    if(!x) return;
+    if(x.k==='t') startSession(x.t.id, pickQs(x.t.id), 'normal');
+    else startSession(null, shuffle(Object.keys(p.wrong).filter(id=>Q[id])).slice(0,3).map(id=>Q[id]), 'retry'); };
+  const td=document.getElementById('todo'); if(td) td.onclick=go;
+  const ah=document.getElementById('ahead'); if(ah) ah.onclick=()=>{ const t=planInfo(p).remain[0]; if(t) startSession(t.id, pickQs(t.id), 'normal'); };
+}
+/* 계획 세우기·바꾸기 */
+function showPlanSetup(){
+  const p=P(), old=p.plan;
+  const f={g:old?old.g:(S.grade||1), days:old?old.days.slice():[1,3,5], per:old?old.per:1, exam:old?old.exam:''};
+  const draw=()=>{
+    const n=TOPICS.filter(t=>t.g===f.g).length;
+    let sum='';
+    if(!f.days.length) sum='<span style="color:var(--warn)">공부할 요일을 하나 이상 골라 주세요.</span>';
+    else{
+      const need=Math.ceil(n/f.per); let c=0, last=null;
+      for(let i=0;i<400&&c<need;i++){ const x=addD(new Date(),i); if(f.days.includes(x.getDay())){ c++; last=x; } }
+      const wk=Math.ceil((Math.round((last-pd(dk(new Date())))/86400000)+1)/7);
+      sum='중'+f.g+' 주제 '+n+'개를 <b>약 '+wk+'주</b> 안에 끝내요. (마지막 공부: '+md(last)+')';
+      if(f.exam){ const e=pd(f.exam);
+        sum+= dk(last)<f.exam ? '<br>시험('+(e.getMonth()+1)+'/'+e.getDate()+') 전에 다 끝나요. 남는 날은 다시 볼 문장을 복습해요.'
+          : '<br><span style="color:var(--warn)">시험('+(e.getMonth()+1)+'/'+e.getDate()+')까지 다 못 끝내요. 요일을 더 고르거나 하루 분량을 늘려 보세요.</span>'; }
+    }
+    render('<h2>📅 공부 계획 '+(old?'바꾸기':'세우기')+'</h2>'+
+      '<div class="card"><b>학년</b><div class="opts">'+[1,2,3].map(g=>'<button class="opt'+(f.g===g?' on':'')+'" data-pg="'+g+'">중'+g+'</button>').join('')+'</div>'+
+      '<b style="display:block;margin-top:12px">공부할 요일</b><div class="opts days">'+WEEK.map(w=>'<button class="opt'+(f.days.includes(w)?' on':'')+'" data-pd="'+w+'">'+WD[w]+'</button>').join('')+'</div>'+
+      '<b style="display:block;margin-top:12px">하루 분량</b><div class="opts">'+[1,2].map(k=>'<button class="opt'+(f.per===k?' on':'')+'" data-pp="'+k+'">주제 '+k+'개 · 약 '+k*10+'분</button>').join('')+'</div>'+
+      '<b style="display:block;margin-top:12px">시험 날짜 <span class="note">(넣지 않아도 돼요)</span></b>'+
+      '<div class="row" style="margin-top:6px;align-items:center"><input type="date" id="pex" value="'+esc(f.exam)+'">'+(f.exam?'<button class="btn sm ghost" id="pexx">지우기</button>':'')+'</div>'+
+      '<div class="psum" style="margin-top:14px">'+sum+'</div>'+
+      '<p class="note" style="margin-top:8px">못 한 날의 주제는 다음 공부하는 날로 넘어가요. 계획을 바꾸거나 지워도 문제 기록은 그대로예요.</p>'+
+      '<div class="err" id="perr"></div>'+
+      '<button class="btn primary wide" id="psave">'+(old?'이대로 바꾸기':'이대로 시작')+'</button></div>'+
+      (old?'<button class="btn wide" id="pdel">계획 지우기</button>':'')+
+      '<button class="btn ghost wide" data-go="topics">'+(old?'돌아가기':'나중에 하기')+'</button>');
+    app.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ f.g=+b.dataset.pg; draw(); });
+    app.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{ const w=+b.dataset.pd; f.days=f.days.includes(w)?f.days.filter(x=>x!==w):f.days.concat(w); draw(); });
+    app.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{ f.per=+b.dataset.pp; draw(); });
+    const ex=document.getElementById('pex'); ex.onchange=()=>{ f.exam=ex.value||''; draw(); };
+    const xx=document.getElementById('pexx'); if(xx) xx.onclick=()=>{ f.exam=''; draw(); };
+    document.getElementById('psave').onclick=()=>{
+      if(!f.days.length){ document.getElementById('perr').textContent='공부할 요일을 하나 이상 골라 주세요.'; return; }
+      if(f.exam && f.exam<dk(new Date())){ document.getElementById('perr').textContent='시험 날짜가 오늘보다 앞이에요. 다시 골라 주세요.'; return; }
+      const start=(old && old.g===f.g)?old.start:dk(new Date());
+      p.plan={g:f.g, days:f.days.slice().sort(), per:f.per, exam:f.exam, start}; S.grade=f.g; save(); showTopics();
+    };
+    const del=document.getElementById('pdel'); if(del) del.onclick=()=>{ if(confirm('공부 계획을 지울까요? 문제 기록은 그대로 남아요.')){ delete p.plan; save(); showTopics(); } };
+  };
+  draw();
+}
+/* 내 계획 */
+function showPlan(){
+  const p=P(), I=planInfo(p); if(!I){ showPlanSetup(); return; }
+  const pct=Math.round(I.doneN/I.list.length*100);
+  let ex='';
+  if(I.exam){ ex=I.exam.left>0?'시험까지 '+I.exam.left+'일 · ':(I.exam.left===0?'오늘이 시험 날이에요 · ':'시험 날짜가 지났어요 · ');
+    ex+= I.exam.ok?'예정대로 가고 있어요':'<span style="color:var(--warn)">이대로면 시험 전에 다 못 끝내요. 계획을 바꿔 보세요.</span>'; }
+  else if(I.lastTopicDay && I.remain.length) ex='이대로 하면 '+md(I.lastTopicDay)+'에 다 끝나요';
+  const mv=I.missed.length?'<div class="moved">'+I.missed.map(w=>WD[w.x.getDay()]+'요일').join(', ')+'에 못 한 주제는 다음 공부하는 날로 옮겼어요.</div>':'';
+  render('<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">📅 내 계획</h2><button class="btn sm" id="pedit">계획 바꾸기</button></div>'+
+    '<p class="note">중'+I.pl.g+' · '+I.pl.days.slice().sort((a,b)=>WEEK.indexOf(a)-WEEK.indexOf(b)).map(w=>WD[w]).join('·')+' · 하루 주제 '+I.pl.per+'개</p>'+
+    '<div class="card"><span class="note">진행 · '+I.list.length+'개 중 '+I.doneN+'개 끝</span><div class="prog"><i style="width:'+pct+'%"></i></div>'+(ex?'<span class="note">'+ex+'</span>':'')+'</div>'+
+    '<div class="card"><h3 style="margin-top:0">이번 주</h3>'+weekHTML(I)+mv+
+    '<div class="legend"><span style="color:var(--ok)">✓ 했음</span> · <span style="color:var(--brand-ink)">○ 할 날</span> · <span style="color:var(--mid)">! 못 함</span> · · 쉬는 날</div></div>'+
+    '<div class="card"><h3 style="margin-top:0">다가오는 계획</h3>'+
+    (I.up.length?'<ul class="rl">'+I.up.slice(0,5).map(u=>'<li><span class="pt p1" style="min-width:74px">'+md(u.d)+'</span><div>'+esc(u.nm)+'</div></li>').join('')+'</ul>':'<p class="note">남은 주제가 없어요.</p>')+'</div>'+
+    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+  document.getElementById('pedit').onclick=()=>showPlanSetup();
 }
 
 /* 시험용: 채점 함수를 밖에서 확인할 수 있게 */
