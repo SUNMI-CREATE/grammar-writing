@@ -1598,7 +1598,6 @@ function showPlanSetup(){
       '<p class="note" style="margin-top:8px">못 한 날의 주제는 다음 공부하는 날로 넘어가요.'+(f.by==='date'?' 목표 날짜 방식은 하루 분량을 날마다 다시 계산해요.':'')+' 계획을 바꾸거나 지워도 문제 기록은 그대로예요.</p>'+
       '<div class="err" id="perr"></div>'+
       '<button class="btn primary wide" id="psave">'+(old?'이대로 바꾸기':'이대로 시작')+'</button></div>'+
-      (old?'<button class="btn wide" id="pdel">계획 지우기</button>':'')+
       '<button class="btn ghost wide" data-go="topics">'+(old?'돌아가기':'나중에 하기')+'</button>');
     if(drawn) window.scrollTo(0,keepY); drawn=true;
     const on=(sel,fn)=>app.querySelectorAll(sel).forEach(b=>b.onclick=()=>{ fn(b.dataset); draw(); });
@@ -1618,7 +1617,6 @@ function showPlanSetup(){
       p.planAt=Date.now(); p.plan={scope:f.scope, g:f.scope==='grade'?f.g:TP[tp[0]].g, topics:tp, days:f.days.slice().sort(), by:f.by, per:f.per, goal:f.by==='date'?f.goal:'', start:old?old.start:todayK};
       S.grade=p.plan.g; save(); showTopics();
     };
-    const del=document.getElementById('pdel'); if(del) del.onclick=()=>{ if(confirm('공부 계획을 지울까요? 문제 기록은 그대로 남아요.')){ delete p.plan; p.planAt=Date.now(); save(); showTopics(); } };
   };
   draw();
 }
