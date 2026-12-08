@@ -25,7 +25,7 @@ window.IN_KAKAO=/KAKAOTALK/i.test(navigator.userAgent||'');
   }catch(e){}
 })();
 </script>
-<title>중등 문법 쓰기 훈련</title>
+<title>초·중등 문법 쓰기 훈련</title>
 <style>
 /* 색은 '영어 성장 로드맵'과 같은 집안으로 맞춤 */
 :root{
@@ -78,7 +78,10 @@ p{margin:0 0 12px;text-wrap:pretty}
 input[type=text],textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-family:inherit;background:var(--surface);color:var(--ink)}
 textarea{min-height:96px;resize:vertical;font-family:Georgia,"Times New Roman",serif;line-height:1.55}
 input:focus,textarea:focus{outline:none;border-color:var(--brand)}
-/* 학년 탭 */
+/* 단계 탭 */
+.tabs.stage button{padding:8px 2px;line-height:1.35}
+.tabs.stage small{display:block;font-weight:500;font-size:12px}
+.hello{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);color:var(--brand);font-weight:800}
 .tabs{display:flex;gap:6px;margin:0 0 12px}
 .tabs button{flex:1;appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 0;font:inherit;font-weight:700;cursor:pointer}
 .tabs button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
@@ -199,6 +202,12 @@ input[type=date]{padding:10px 12px;border:1.5px solid var(--line);border-radius:
 .ov .card{width:100%;max-width:340px;margin:0}
 .qnav{display:flex;justify-content:space-between;gap:8px;margin:0 0 10px}
 .btn.rec{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+.loginbox{border:2px solid var(--brand);border-radius:14px;padding:12px;margin:0 0 16px}
+input[type=email],input[type=password]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-family:inherit;background:var(--surface);color:var(--ink)}
+.who1{text-align:left;margin:0 0 8px;display:block}
+.who1 small{display:block;font-weight:400;color:var(--sub);font-size:13.5px}
+.consent{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:15px}
+.consent input{width:20px;height:20px;margin-top:2px;flex:none}
 </style>
 </head>
 <body>
@@ -764,7 +773,7 @@ const TYPE_HOW = {
 "3-12c3","3-12","cond","(I love pizza.에 대답하며) 나도 그래.","so","So do I.","so do i","So로 시작할 것;3단어로 쓸 것","3"," so am i =>love는 일반동사라 So do I예요. ;; so i do =>'나도 그래'는 So do I 순서예요."
 </script>
 <script>
-/* ===== 중등 문법 쓰기 훈련: 화면·채점·기록 ===== */
+/* ===== 초·중등 문법 쓰기 훈련: 화면·채점·기록 ===== */
 (function(){
 "use strict";
 
@@ -802,7 +811,8 @@ parseCSV(document.getElementById('bank').textContent.trim()).forEach(r=>{
   Q[q.id]=q; (BY_TOPIC[q.topic]=BY_TOPIC[q.topic]||[]).push(q);
 });
 const TP={}; TOPICS.forEach(t=>TP[t.id]=t);
-const tname=t=>'중'+t.g+' · '+t.no+'. '+t.nm;
+const STAGE={1:['기초 문장','초5~중1'],2:['문장 넓히기','중2'],3:['문장 완성','중3']};
+const tname=t=>t.g+'단계 · '+t.no+'. '+t.nm;
 
 /* ---------- 채점 ---------- */
 const CONTR=[
@@ -905,7 +915,8 @@ function grade(q, raw, strict){
 const KEY='midGrammarWrite.v1';
 let S={profiles:{}, cur:'', strict:false, grade:1};
 try{ const x=JSON.parse(localStorage.getItem(KEY)||'null'); if(x&&x.profiles) S=Object.assign(S,x); }catch(e){}
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ saveLocal(); cloudSoon(); }
 function newProf(){ return {sessions:[], seen:{}, wrong:{}, claims:[], star:{}, best:{}}; }
 const P=()=>S.profiles[S.cur];
 /* 4가지 유형을 끝냈는지: 유형별 연습은 그 유형 하나를 끝낸 것으로 친다 (예전 '골고루 풀기' 기록은 4유형 모두) */
@@ -935,7 +946,7 @@ function status(tid){
 const app=document.getElementById('app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function topbar(){
-  return '<div class="top"><button class="logo" data-go="topics">✏️ 중등 문법 쓰기 훈련</button>'+
+  return '<div class="top"><button class="logo" data-go="topics">✏️ 초·중등 문법 쓰기 훈련</button>'+
     (S.cur?'<span class="who">'+esc(S.cur)+' <button class="btn sm" data-go="rec">내 기록</button></span>':'')+'</div>';
 }
 function kakaoCard(){
@@ -963,10 +974,11 @@ function nav(s,a){
   }catch(e){}
 }
 function showScreen(x){
-  if(!P()){ showHome(); return; }
   const s=x?x.s:'topics';
+  if(s==='login'){ showLogin(); return; } if(s==='admin'){ showAdmin(); return; } if(s==='who'){ showWho(); return; } if(s==='privacy'){ showPrivacy(); return; }
+  if(s==='home' || !P()){ showHome(); return; }
   if(s==='intro') showIntro(x.a); else if(s==='rec') showRecords(); else if(s==='plan') showPlan();
-  else if(s==='planSetup') showPlanSetup(); else if(s==='mix') showMix(); else if(s==='home') showHome(); else showTopics();
+  else if(s==='planSetup') showPlanSetup(); else if(s==='mix') showMix(); else showTopics();
 }
 const solving=()=>!!R&&!R.done;
 function hasWork(){
@@ -1013,20 +1025,24 @@ function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.fl
 
 /* ---------- 처음 화면 ---------- */
 function showHome(){
+  if(C.state==='ok'){ showWho(); return; }
   nav('home');
   const names=Object.keys(S.profiles);
   render('<div class="card"><h1>배운 문법으로<br>영어 문장을 직접 써 봐요</h1>'+
+    '<p class="hello">초등 고학년은 1단계부터 도전!</p>'+
     '<p class="lead">문법 주제를 하나 골라 4단계로 연습해요. 쉬운 단어 배열부터 학교 서술형 같은 조건 맞춰 쓰기까지 있어요.</p>'+
+    (cloudCan()&&!C.user?'<div class="loginbox"><b>다른 기기에서도 이어서</b><p class="note">보호자가 가입하고 승인받으면 이어서 할 수 있어요.</p><button class="btn primary wide" id="login">로그인 · 가입 신청</button></div>':'')+
     '<label for="nick"><b>별명</b> <span class="note">(기록을 나눠 저장해요. 형제가 같이 써도 돼요)</span></label>'+
     '<input type="text" id="nick" maxlength="12" placeholder="예: 민지" autocomplete="off" style="margin-top:6px">'+
     '<div class="err" id="err"></div>'+
-    '<button class="btn primary wide" id="go">시작하기</button>'+
+    '<button class="btn '+(cloudCan()&&!C.user?'':'primary ')+'wide" id="go">'+(cloudCan()&&!C.user?'로그인 없이 시작':'시작하기')+'</button>'+
     (names.length?'<h3>이 기기에 있는 별명</h3><div class="row">'+names.map(n=>'<button class="btn sm" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'')+
-    '</div><p class="foot">기록은 이 기기(브라우저)에만 저장돼요. 다른 곳으로 보내지 않아요.<br>문제는 모두 직접 만든 문장이에요.</p>');
+    '</div><p class="foot">'+(cloudCan()?'로그인하지 않으면 ':'')+'기록은 이 기기(브라우저)에만 저장돼요. 다른 곳으로 보내지 않아요.<br>문제는 모두 직접 만든 문장이에요.</p>');
   const go=()=>{ const v=document.getElementById('nick').value.trim();
     if(!v){ document.getElementById('err').textContent='별명을 입력해 주세요.'; return; }
     if(!S.profiles[v]) S.profiles[v]=newProf(); S.cur=v; save(); showTopics(); };
   document.getElementById('go').onclick=go;
+  const lg=document.getElementById('login'); if(lg) lg.onclick=()=>showLogin();
   document.getElementById('nick').onkeydown=e=>{ if(e.key==='Enter') go(); };
   app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ S.cur=b.dataset.n; save(); showTopics(); });
 }
@@ -1037,8 +1053,8 @@ function showTopics(){
   const g=S.grade||1;
   const list=TOPICS.filter(t=>t.g===g);
   render(todayCard()+mixCard()+'<h2>문법 주제 고르기</h2>'+
-    '<p class="note">시중 중학 문법책(문제집) 순서예요. 학년은 안내일 뿐, 아무 주제나 골라도 돼요.</p>'+
-    '<div class="tabs">'+[1,2,3].map(x=>'<button data-g="'+x+'" class="'+(x===g?'on':'')+'">중'+x+'</button>').join('')+'</div>'+
+    '<p class="hello">초등 고학년은 1단계부터 도전!</p>'+
+    '<div class="tabs stage">'+[1,2,3].map(x=>'<button data-g="'+x+'" class="'+(x===g?'on':'')+'">'+x+'단계<small>'+STAGE[x][0]+'</small><small>('+STAGE[x][1]+')</small></button>').join('')+'</div>'+
     '<div class="topics">'+list.map(t=>{
       const [k,lb]=status(t.id);
       return '<button class="tp'+(k==='soon'?' off':'')+'" data-t="'+t.id+'"'+(k==='soon'?' aria-disabled="true"':'')+'>'+
@@ -1057,7 +1073,7 @@ function showIntro(tid){
   const t=TP[tid], p=P();
   const td=typesDone(p,tid), next=nextType(td);
   const prog=allTypes(td)?'<div class="card donecard"><b>🎉 학습 완료</b>4가지 유형을 모두 끝낸 주제예요. 다시 풀며 복습해도 좋아요.</div>':'';
-  render(prog+'<div class="card"><span class="pill">'+esc('중'+t.g+' · '+t.no+'번')+'</span>'+
+  render(prog+'<div class="card"><span class="pill">'+esc(t.g+'단계 · '+t.no+'번')+'</span>'+
     '<h1 style="margin-top:8px">'+esc(t.nm)+'</h1><p class="lead">'+esc(t.rg)+'</p>'+
     '<h3>30초 복습</h3><ul class="ex">'+t.tip.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
     '<h3>예문</h3><ul class="ex">'+t.ex.map(x=>'<li class="en">'+esc(x)+'</li>').join('')+'</ul>'+
@@ -1273,6 +1289,7 @@ function showRecords(){
     (recent.length?'<ul class="rl">'+recent.map(s=>'<li><span class="pt p1">'+s.score+'/'+s.max+'</span><div>'+sessLabel(s)+'<small>'+fmt(s.t)+'</small></div></li>').join('')+'</ul>':'<p class="note">아직 없어요.</p>')+'</div>'+
     (p.claims.length?'<div class="card"><h3 style="margin-top:0">"제 답도 맞는 것 같아요" ('+p.claims.length+'개)</h3><p class="note">선생님이나 부모님이 확인해 주세요. 맞는 답이면 다음 버전에서 정답 목록에 넣을게요.</p><ul class="rl">'+
       p.claims.slice(-10).reverse().map(c=>{ const q=Q[c.id]; return q?'<li><div><small>'+esc(q.ko)+'</small><div class="en">'+esc(c.a)+'</div><small>정답 예: <span class="en">'+esc(q.ans[0])+'</span></small></div></li>':''; }).join('')+'</ul></div>':'')+
+    accountCard()+
     '<div class="card"><h3 style="margin-top:0">설정</h3>'+
     '<label class="sw"><span><b>시험처럼 엄격하게</b><br><span class="note">켜면 문장 첫 글자 대문자와 마침표가 없을 때 1점을 깎아요.</span></span><input type="checkbox" id="strict"'+(S.strict?' checked':'')+'></label>'+
     '<h3>기록 옮기기</h3><p class="note">다른 기기로 옮기거나 선생님께 보여 줄 때 기록 파일을 써요.</p>'+
@@ -1281,6 +1298,7 @@ function showRecords(){
     '<h3>별명 바꾸기</h3><div class="row"><button class="btn sm" id="sw">다른 별명으로 쓰기</button></div></div>'+
     '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
   const rw=document.getElementById('rw'); if(rw) rw.onclick=()=>startSession(null, wrong.slice(0,8).map(id=>Q[id]), 'retry');
+  bindAccount();
   document.getElementById('strict').onchange=e=>{ S.strict=e.target.checked; save(); };
   document.getElementById('sw').onclick=()=>{ S.cur=''; save(); showHome(); };
   document.getElementById('exp').onclick=()=>{
@@ -1355,9 +1373,9 @@ function showMix(){
   const ids=()=>f.src==='done'?doneIds(p):f.src==='plan'?pl.topics.slice():TOPICS.filter(t=>f.pick.includes(t.id)).map(t=>t.id);
   const draw=()=>{
     const keepY=window.scrollY, list=ids(), total=list.reduce((s,id)=>s+BY_TOPIC[id].length,0), n=Math.min(f.n,total);
-    const names=list.slice(0,8).map(id=>'중'+TP[id].g+' '+TP[id].no+'. '+TP[id].nm).join(' · ')+(list.length>8?' 외 '+(list.length-8)+'개':'');
+    const names=list.slice(0,8).map(id=>TP[id].g+'단계 '+TP[id].no+'. '+TP[id].nm).join(' · ')+(list.length>8?' 외 '+(list.length-8)+'개':'');
     const pickHTML=f.src!=='pick'?'':'<div class="tabs" style="margin:8px 0 6px">'+[1,2,3].map(g=>{ const c=TOPICS.filter(t=>t.g===g&&f.pick.includes(t.id)).length;
-        return '<button data-og="'+g+'" class="'+(openG===g?'on':'')+'">중'+g+(c?' ('+c+')':'')+'</button>'; }).join('')+'</div>'+
+        return '<button data-og="'+g+'" class="'+(openG===g?'on':'')+'">'+g+'단계'+(c?' · '+c+'개':'')+'</button>'; }).join('')+'</div>'+
       '<div class="opts">'+TOPICS.filter(t=>t.g===openG).map(t=>'<button class="opt'+(f.pick.includes(t.id)?' on':'')+'" data-pt="'+t.id+'" style="text-align:left">'+(f.pick.includes(t.id)?'✓ ':'')+t.no+'. '+esc(t.nm)+'</button>').join('')+'</div>';
     const srcs=[['done','내가 끝낸 주제']].concat(pl?[['plan','내 계획 범위']]:[],[['pick','직접 고르기']]);
     render('<h2>🔀 섞어서 점검</h2>'+
@@ -1483,8 +1501,8 @@ function planInfo(p){
   return {pl, per, list, remain, doneN:list.length-remain.length, tday, items, allOk, up, week, missed, planDays, weekDone, goal, goalDays, wrongN, lastTopicDay};
 }
 function rangeText(pl){
-  if(pl.scope==='grade') return '중'+pl.g+' 전체 ('+pl.topics.length+'개 주제)';
-  const gs=[...new Set(TOPICS.filter(t=>pl.topics.includes(t.id)).map(t=>'중'+t.g))];
+  if(pl.scope==='grade') return pl.g+'단계 전체 ('+pl.topics.length+'개 주제)';
+  const gs=[...new Set(TOPICS.filter(t=>pl.topics.includes(t.id)).map(t=>t.g+'단계'))];
   return gs.join('·')+'에서 고른 주제 '+pl.topics.length+'개';
 }
 function weekHTML(I){
@@ -1504,7 +1522,7 @@ function todayCard(){
     h+='<p style="margin:0 0 8px">계획한 주제를 모두 끝냈어요! 👏<br><span class="note">새 계획을 세우거나 원하는 주제를 골라 풀어요.</span></p>';
   }else{
     h+='<ul class="todo">'+I.items.map(x=>'<li class="'+(x.ok?'ok':'')+'"><span class="bx">'+(x.ok?'✓':'')+'</span>'+
-      (x.k==='t'?esc('중'+x.t.g+' · '+x.t.no+'. '+x.t.nm)+(x.ok?'':' · 유형 '+x.done+'/4'):'다시 볼 문장 '+(x.ok?'':x.n+'개'))+'</li>').join('')+'</ul>';
+      (x.k==='t'?esc(x.t.g+'단계 · '+x.t.no+'. '+x.t.nm)+(x.ok?'':' · 유형 '+x.done+'/4'):'다시 볼 문장 '+(x.ok?'':x.n+'개'))+'</li>').join('')+'</ul>';
     h+=I.allOk?'<p style="margin:0 0 8px;font-weight:700;color:var(--ok)">오늘 할 일을 다 했어요! 👏</p>':'<button class="btn primary wide" id="todo">바로 시작</button>';
   }
   if(I.goal && I.remain.length) h+='<p class="note" style="margin:8px 0 0;text-align:center">목표 날짜('+mdk(I.goal.k)+')까지 '+(I.goal.left>0?I.goal.left+'일':I.goal.left===0?'오늘까지':'지났어요')+' · 남은 주제 '+I.remain.length+'개</p>';
@@ -1560,15 +1578,15 @@ function showPlanSetup(){
     const sm=summary(), n=ids().length;
     const tg=TOPICS.filter(t=>t.g===openG);
     const scopeHTML=f.scope==='grade'
-      ? '<div class="opts">'+[1,2,3].map(g=>'<button class="opt'+(f.g===g?' on':'')+'" data-pg="'+g+'">중'+g+'</button>').join('')+'</div>'
+      ? '<div class="opts">'+[1,2,3].map(g=>'<button class="opt'+(f.g===g?' on':'')+'" data-pg="'+g+'">'+g+'단계<br><small>('+STAGE[g][1]+')</small></button>').join('')+'</div>'
       : '<div class="tabs" style="margin:8px 0 6px">'+[1,2,3].map(g=>{ const c=TOPICS.filter(t=>t.g===g&&f.pick.includes(t.id)).length;
-          return '<button data-og="'+g+'" class="'+(openG===g?'on':'')+'">중'+g+(c?' ('+c+')':'')+'</button>'; }).join('')+'</div>'+
-        '<div class="row" style="margin-bottom:6px"><button class="btn sm" id="pall">중'+openG+' 모두 고르기</button><button class="btn sm ghost" id="pnone">중'+openG+' 모두 빼기</button></div>'+
+          return '<button data-og="'+g+'" class="'+(openG===g?'on':'')+'">'+g+'단계'+(c?' · '+c+'개':'')+'</button>'; }).join('')+'</div>'+
+        '<div class="row" style="margin-bottom:6px"><button class="btn sm" id="pall">'+openG+'단계 모두 고르기</button><button class="btn sm ghost" id="pnone">'+openG+'단계 모두 빼기</button></div>'+
         '<div class="opts">'+tg.map(t=>'<button class="opt'+(f.pick.includes(t.id)?' on':'')+'" data-pt="'+t.id+'" style="text-align:left">'+(f.pick.includes(t.id)?'✓ ':'')+t.no+'. '+esc(t.nm)+'</button>').join('')+'</div>'+
-        '<p class="note" style="margin:6px 0 0">고른 주제 <b>'+n+'개</b> · 다른 학년 주제도 섞어 고를 수 있어요.</p>';
+        '<p class="note" style="margin:6px 0 0">고른 주제 <b>'+n+'개</b> · 다른 단계 주제도 섞어 고를 수 있어요.</p>';
     render('<h2>📅 공부 계획 '+(old?'바꾸기':'세우기')+'</h2>'+
       '<div class="card"><b>① 어디까지 공부할까요?</b>'+
-      '<div class="opts">'+[['grade','학년 전체'],['pick','주제 골라서']].map(([k,l])=>'<button class="opt'+(f.scope===k?' on':'')+'" data-sc="'+k+'">'+l+'</button>').join('')+'</div>'+
+      '<div class="opts">'+[['grade','단계 전체'],['pick','주제 골라서']].map(([k,l])=>'<button class="opt'+(f.scope===k?' on':'')+'" data-sc="'+k+'">'+l+'</button>').join('')+'</div>'+
       '<div style="margin-top:6px">'+scopeHTML+'</div></div>'+
       '<div class="card"><b>② 언제까지 할까요?</b>'+
       '<p class="note" style="margin:6px 0 2px">공부할 요일</p><div class="opts days">'+WEEK.map(w=>'<button class="opt'+(f.days.includes(w)?' on':'')+'" data-pd="'+w+'">'+WD[w]+'</button>').join('')+'</div>'+
@@ -1597,10 +1615,10 @@ function showPlanSetup(){
     document.getElementById('psave').onclick=()=>{
       const s=summary(); if(!s.ok){ document.getElementById('perr').innerHTML=s.h; return; }
       const tp=ids();
-      p.plan={scope:f.scope, g:f.scope==='grade'?f.g:TP[tp[0]].g, topics:tp, days:f.days.slice().sort(), by:f.by, per:f.per, goal:f.by==='date'?f.goal:'', start:old?old.start:todayK};
+      p.planAt=Date.now(); p.plan={scope:f.scope, g:f.scope==='grade'?f.g:TP[tp[0]].g, topics:tp, days:f.days.slice().sort(), by:f.by, per:f.per, goal:f.by==='date'?f.goal:'', start:old?old.start:todayK};
       S.grade=p.plan.g; save(); showTopics();
     };
-    const del=document.getElementById('pdel'); if(del) del.onclick=()=>{ if(confirm('공부 계획을 지울까요? 문제 기록은 그대로 남아요.')){ delete p.plan; save(); showTopics(); } };
+    const del=document.getElementById('pdel'); if(del) del.onclick=()=>{ if(confirm('공부 계획을 지울까요? 문제 기록은 그대로 남아요.')){ delete p.plan; p.planAt=Date.now(); save(); showTopics(); } };
   };
   draw();
 }
@@ -1627,9 +1645,366 @@ function showPlan(){
 }
 
 /* 시험용: 채점 함수를 밖에서 확인할 수 있게 */
+/* ---------- 아이디로 이어하기 (Firebase) — 2026-12-08, 아이디로이어하기_기획안.md 8번 ----------
+   - 중등문법 전용 Firebase 프로젝트(영어 성장 로드맵과 따로 가입). 로그인은 선택
+   - 가입 신청 → 운영자 승인 → 이어하기. 보안 규칙: ../firebase_rules.txt
+       applications/{uid} = {email, name(보호자 이름), at, status: pending|approved|rejected|revoked, consent, decidedAt?}
+       users/{uid}/grammar/{n_별명} = {j: {nick, p:기록} JSON 글자, at}
+   - 올릴 때마다 서버 것과 합친 뒤 씀(트랜잭션) → 두 기기에서 번갈아 써도 기록이 안 지워짐
+   - 승인 전 계정은 서버에 저장하지 않고 이 기기에만 저장
+   - 로그아웃하면 이 기기의 계정 기록을 지움(함께 쓰는 기기 보호)
+   - 설정값: src/firebase_config.json(웹 앱 값), src/admin_uid.txt(운영자 UID). 비어 있으면 로그인 기능이 숨겨짐
+   - 이 파일은 build.ps1이 30_app.js의 __CLOUD__ 자리에 끼워 넣음 */
+const FB_VER='13.4.0';
+const FB_CONFIG={};
+const ADMIN_UID='__ADMIN_UID__';
+const PRIVACY_OWNER='__PRIVACY_OWNER__';
+const POLICY_VER='2026-12-08';
+/* state: off(로그인 안 함) · loading · ok(저장 중) · apply(신청 전) · wait(승인 전) · blocked(거절·취소) · error(연결 문제) */
+const C={user:null, state:'off', synced:{}, msg:'', timer:null, busy:false, again:false, fresh:false, pendingName:null, note:''};
+/* 시험용 가짜 서버는 인터넷에 게시된 화면(https)에서는 쓸 수 없음 */
+const fbMock=()=>location.protocol!=='https:'?window.__fbMock:null;
+const cloudCan=()=>!!fbMock() || (!!FB_CONFIG.apiKey && /^https?:$/.test(location.protocol) && window.self===window.top);
+const isAdminUser=()=>!!C.user && C.user.uid===(fbMock()?fbMock().adminUid:ADMIN_UID);
+let fbP=null;
+function fbLoad(){
+  if(fbMock()) return Promise.resolve(fbMock());
+  if(!fbP){
+    const u='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
+    fbP=Promise.all([import(u+'firebase-app.js'), import(u+'firebase-auth.js'), import(u+'firebase-firestore.js')]).then(([a,au,fs])=>{
+      const fa=a.initializeApp(FB_CONFIG), auth=au.getAuth(fa); auth.languageCode='ko';
+      return {au, fs, auth, db:fs.getFirestore(fa)};
+    });
+    fbP.catch(()=>{ fbP=null; });
+  }
+  return fbP;
+}
+const AUTH_ERR={
+  'auth/invalid-email':'이메일 주소 형식이 맞지 않아요.', 'auth/missing-password':'비밀번호를 입력해 주세요.',
+  'auth/weak-password':'비밀번호는 6자 이상으로 정해 주세요.', 'auth/email-already-in-use':'이미 가입된 이메일이에요. 로그인해 주세요.',
+  'auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요.', 'auth/wrong-password':'이메일 또는 비밀번호가 맞지 않아요.',
+  'auth/user-not-found':'가입되지 않은 이메일이에요. 가입 신청을 해 주세요.', 'auth/too-many-requests':'시도가 너무 많아요. 잠시 뒤 다시 해 주세요.',
+  'auth/network-request-failed':'인터넷 연결을 확인해 주세요.', 'auth/popup-closed-by-user':'로그인 창이 닫혔어요. 다시 눌러 주세요.',
+  'auth/popup-blocked':'로그인 창이 막혔어요. 팝업을 허용하거나 이메일로 로그인해 주세요.',
+  'auth/requires-recent-login':'안전을 위해 로그아웃한 뒤 다시 로그인해서 탈퇴해 주세요.'
+};
+const authErr=e=>AUTH_ERR[e&&e.code]||'잠시 문제가 생겼어요. 다시 해 주세요.';
+
+/* ── 두 기록 합치기 ── */
+function mergeProf(a, b){
+  a=Object.assign(newProf(), a||{}); b=Object.assign(newProf(), b||{});
+  const out=newProf(), seenKey=new Set();
+  out.sessions=a.sessions.concat(b.sessions).filter(s=>{ const k=s.t+'|'+s.topic+'|'+s.mode+'|'+s.ty; if(seenKey.has(k)) return false; seenKey.add(k); return true; })
+    .sort((x,y)=>x.t-y.t);
+  [a,b].forEach(p=>{
+    Object.keys(p.seen).forEach(k=>out.seen[k]=Math.max(out.seen[k]||0, p.seen[k]));
+    Object.keys(p.star).forEach(k=>out.star[k]=Math.max(out.star[k]||0, p.star[k]));
+    Object.keys(p.best).forEach(k=>out.best[k]=Math.max(out.best[k]||0, p.best[k]));
+    Object.keys(p.wrong).forEach(k=>{ if(!out.wrong[k]||p.wrong[k].t>out.wrong[k].t) out.wrong[k]=p.wrong[k]; });
+  });
+  /* 다시 볼 문장: 마지막으로 푼 결과를 따름 (다른 기기에서 맞혔으면 빠짐) */
+  out.sessions.forEach(s=>(s.items||[]).forEach(x=>{
+    if(x.p>=2){ if(out.wrong[x.id] && out.wrong[x.id].t<=s.t+1000) delete out.wrong[x.id]; }
+  }));
+  const ck=new Set();
+  out.claims=a.claims.concat(b.claims).filter(c=>{ const k=c.t+'|'+c.id; if(ck.has(k)) return false; ck.add(k); return true; }).sort((x,y)=>x.t-y.t);
+  /* 공부 계획: 더 최근에 세우거나 지운 쪽 */
+  const pick=(b.planAt||0)>(a.planAt||0)?b:(a.planAt||0)>(b.planAt||0)?a:(a.plan?a:b);
+  if(pick.plan) out.plan=pick.plan;
+  if(pick.planAt) out.planAt=pick.planAt;
+  return out;
+}
+/* 화면이 들고 있는 기록 객체가 낡지 않게, 객체를 바꾸지 않고 내용만 채움 */
+function adopt(nick, m){
+  const t=S.profiles[nick]; if(!t){ S.profiles[nick]=m; return; }
+  Object.keys(t).forEach(k=>delete t[k]); Object.assign(t, m);
+}
+const docId=n=>'n_'+encodeURIComponent(n);
+const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,i)=>(o[i]=x[i],o),{}):x);
+/* 서버 것과 합쳐서 저장하고, 합친 결과를 돌려줌 */
+async function pushProf(nick){
+  const {fs, db}=await fbLoad(), ref=fs.doc(db,'users',C.user.uid,'grammar',docId(nick));
+  const merged=await fs.runTransaction(db, async tx=>{
+    const d=await tx.get(ref);
+    let remote=null; if(d.exists()){ try{ remote=JSON.parse(d.data().j).p; }catch(e){} }
+    const m=mergeProf(remote, S.profiles[nick]);
+    tx.set(ref, {j:JSON.stringify({nick, p:m}), at:fs.serverTimestamp()});
+    return m;
+  });
+  if(S.profiles[nick]){ adopt(nick, mergeProf(merged, S.profiles[nick])); C.synced[nick]=stable(merged); }
+}
+async function cloudPush(){
+  if(C.state!=='ok' || !C.user) return true;
+  if(C.busy){ C.again=true; return false; }
+  C.busy=true; let ok=true;
+  try{
+    do{ C.again=false;
+      for(const n of Object.keys(S.profiles)){ if(stable(S.profiles[n])!==C.synced[n]) await pushProf(n); }
+    }while(C.again);
+    saveLocal();
+  }catch(e){ ok=false; }
+  C.busy=false; return ok;
+}
+function cloudSoon(){ if(C.state!=='ok') return; clearTimeout(C.timer); C.timer=setTimeout(cloudPush, 1500); }
+
+/* 가입 신청서 확인. 없고 방금 가입 신청을 눌렀으면 만듦 */
+async function readStatus(fb){
+  const ref=fb.fs.doc(fb.db,'applications',C.user.uid);
+  const d=await fb.fs.getDoc(ref);
+  if(d.exists()) return d.data().status;
+  if(C.pendingName!=null){
+    await fb.fs.setDoc(ref, {email:C.user.email||'', name:C.pendingName, at:fb.fs.serverTimestamp(), status:'pending', consent:POLICY_VER});
+    C.pendingName=null; return 'pending';
+  }
+  return '';
+}
+/* 로그인한 뒤: 승인 확인 → 서버 기록 받기 → 이 기기 기록과 합치기 */
+async function cloudSyncIn(){
+  const uid=C.user.uid; C.state='loading';
+  let snap;
+  try{
+    const fb=await fbLoad();
+    if(!isAdminUser()){
+      const st=await readStatus(fb);
+      if(st!=='approved'){
+        C.state=st===''?'apply':st==='pending'?'wait':'blocked';
+        C.msg=st===''?'':st==='pending'?'승인을 기다리는 중이에요. 그동안은 이 기기에만 저장돼요.':'이 계정은 승인되어 있지 않아요. 기록은 이 기기에만 저장돼요.';
+        return;
+      }
+    }
+    snap=await fb.fs.getDocs(fb.fs.collection(fb.db,'users',uid,'grammar'));
+  }catch(e){ C.state='error'; C.msg='계정을 확인하지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'; return; }
+  /* 이 기기에 다른 계정의 기록이 남아 있으면 섞지 않고 따로 치워 둠 */
+  if(S.owner && S.owner!==uid){
+    try{ localStorage.setItem(KEY+'.'+S.owner, JSON.stringify(S.profiles)); }catch(e){}
+    S.profiles={}; S.cur='';
+  }
+  try{ const x=JSON.parse(localStorage.getItem(KEY+'.'+uid)||'null'); if(x){ Object.keys(x).forEach(n=>S.profiles[n]=mergeProf(x[n], S.profiles[n])); localStorage.removeItem(KEY+'.'+uid); } }catch(e){}
+  const added=S.owner===uid?[]:Object.keys(S.profiles);
+  C.synced={};
+  snap.forEach(d=>{ try{ const x=JSON.parse(d.data().j); C.synced[x.nick]=stable(x.p); adopt(x.nick, mergeProf(x.p, S.profiles[x.nick])); }catch(e){} });
+  S.owner=uid; if(!S.profiles[S.cur]) S.cur='';
+  C.state='ok'; C.msg=added.length?'이 기기에 있던 기록('+added.join(', ')+')을 계정에 합쳤어요.':'';
+  saveLocal();
+  if(!await cloudPush()) C.msg='기록을 아직 올리지 못했어요. 인터넷이 연결되면 다시 올려요.';
+}
+/* 문제를 푸는 중이 아니면 지금 화면을 새 기록으로 다시 그림 */
+function cloudRefresh(){
+  if(solving()) return;
+  const s=NS[NI]?NS[NI].s:'';
+  if(C.fresh && C.state!=='loading'){ C.fresh=false; if(C.state==='ok') showWho(); else showLogin(); return; }
+  if(s==='home') showHome(); else if(s==='topics'&&P()) showTopics(); else if(s==='rec'&&P()) showRecords(); else if(s==='who') showWho(); else if(s==='login') showLogin();
+}
+function cloudInit(){
+  if(!cloudCan()) return;
+  fbLoad().then(({au, auth})=>{
+    au.onAuthStateChanged(auth, async user=>{
+      C.user=user||null;
+      if(user) await cloudSyncIn(); else { C.state='off'; C.synced={}; C.msg=''; }
+      cloudRefresh();
+    });
+  }).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{
+    if(!C.user || solving()) return;
+    if(document.visibilityState==='hidden') cloudPush(); else if(C.state==='ok') cloudSyncIn().then(()=>{ const s=NS[NI]?NS[NI].s:''; if(s==='topics'||s==='who') cloudRefresh(); });
+  });
+}
+function forgetLocal(){ S.profiles={}; S.cur=''; S.owner=''; saveLocal(); }
+async function cloudLogout(){
+  const mine=!!C.user && S.owner===C.user.uid;   // 이 기기에 계정 기록이 내려와 있는지
+  if(mine && !(C.state==='ok' && await cloudPush()) && !confirm('아직 올리지 못한 기록이 있을 수 있어요. 지금 로그아웃하면 사라져요. 로그아웃할까요?')) return;
+  clearTimeout(C.timer);
+  const {au, auth}=await fbLoad();
+  C.state='off'; await au.signOut(auth);
+  C.user=null; C.synced={}; C.msg='';
+  if(mine) forgetLocal();
+  showHome();
+}
+async function deleteGrammarDocs(){
+  const {fs, db}=await fbLoad();
+  clearTimeout(C.timer);
+  const snap=await fs.getDocs(fs.collection(db,'users',C.user.uid,'grammar')), list=[];
+  snap.forEach(d=>list.push(d.ref));
+  for(const r of list) await fs.deleteDoc(r);
+}
+async function cloudWipe(){
+  if(!confirm('계정에 저장된 문법 쓰기 기록을 모두 지울까요? 되돌릴 수 없어요. 다른 기기에 로그인되어 있으면 먼저 로그아웃해 주세요.')) return;
+  try{ await deleteGrammarDocs(); }catch(e){ alert('지우지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'); return; }
+  S.profiles={}; S.cur=''; C.synced={}; saveLocal(); showWho();
+}
+/* 탈퇴: 서버 기록 → 신청서 → 계정 순서로 지움 */
+async function cloudLeave(){
+  if(!confirm('탈퇴하면 계정과 저장된 문법 쓰기 기록이 모두 지워지고 되돌릴 수 없어요. 탈퇴할까요?')) return;
+  const mine=S.owner===C.user.uid;
+  try{
+    const {fs, db, au, auth}=await fbLoad();
+    C.state='off';
+    await deleteGrammarDocs();
+    try{ await fs.deleteDoc(fs.doc(db,'applications',C.user.uid)); }catch(e){}   // 거절·취소된 신청서는 운영자만 지울 수 있음
+    await au.deleteUser(auth.currentUser);
+  }catch(e){ alert(authErr(e)); if(C.user) await cloudSyncIn(); return; }
+  C.user=null; C.synced={}; C.msg='';
+  if(mine) forgetLocal();
+  alert('탈퇴했어요.');
+  showHome();
+}
+
+/* ── 화면 ── */
+function privacyHTML(){
+  return '<h2 style="margin-top:0">개인정보 수집·이용 안내</h2><ul class="ex">'+
+    '<li><b>수집 항목</b>: 이메일 주소(아이디), 보호자 이름, 구글로 로그인하면 구글 계정 식별값, 아이 별명, 문제를 풀며 쓴 영어 문장, 점수·진행 상황, 공부 계획</li>'+
+    '<li><b>이용 목적</b>: 가입 승인(회원 확인), 어느 기기에서든 이어서 공부하기</li>'+
+    '<li><b>보관 기간</b>: 탈퇴할 때까지. 탈퇴하면 계정과 기록을 바로 지워요. 다만 거절되거나 승인이 취소된 신청 정보(이메일·이름)는 탈퇴해도 남으며, 아래 문의처로 요청하면 운영자가 지워요.</li>'+
+    '<li><b>처리 위탁·보관 장소</b>: Google Firebase(인증·데이터 저장)</li>'+
+    '<li><b>아동 정보</b>: 보호자가 직접 가입해요. 아이 이름은 실명 대신 별명을 써 주세요.</li>'+
+    '<li><b>동의하지 않을 권리</b>: 동의하지 않으면 가입할 수 없지만, 로그인 없이는 계속 쓸 수 있어요.</li>'+
+    '<li><b>로그인하지 않으면</b> 아무것도 보내지 않고 이 기기에만 저장해요.</li>'+
+    '<li><b>문의</b>: '+(PRIVACY_OWNER.indexOf('__')===0?'운영자 연락처 준비 중':esc(PRIVACY_OWNER))+'</li></ul>'+
+    '<p class="note">시행일: '+POLICY_VER+'</p>';
+}
+const goBack=()=>{ if(NI>0) history.back(); else showHome(); };
+function showPrivacy(){
+  nav('privacy');
+  render('<div class="card">'+privacyHTML()+'<button class="btn wide" id="pvb">돌아가기</button></div>');
+  document.getElementById('pvb').onclick=goBack;
+}
+const byId=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };
+const val=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
+const lerr=t=>{ const e=document.getElementById('lerr'); if(e) e.textContent=t; };
+const CONSENT='<label class="consent"><input type="checkbox" id="lag"> <span>개인정보 수집·이용에 동의해요 (필수)</span></label><button class="btn sm ghost" id="lp">개인정보 안내 보기</button>';
+const NAMEBOX='<input type="text" id="lnm" maxlength="30" placeholder="보호자 이름" aria-label="보호자 이름" autocomplete="name" style="margin-top:8px">';
+const GOOGLE=()=>window.IN_KAKAO?'<p class="note">카톡 안에서는 구글 로그인이 안 돼요. 크롬·사파리로 열어 주세요.</p>':'<button class="btn wide" id="lg">구글로 계속하기</button>';
+async function authRun(fn){
+  lerr('처리하는 중…'); C.fresh=true;
+  try{ await fn(await fbLoad()); }catch(e){ C.fresh=false; C.pendingName=null; lerr(authErr(e)); }
+}
+const googleIn=()=>authRun(({au, auth})=>au.signInWithPopup(auth, new au.GoogleAuthProvider()));
+function showLogin(tab){
+  nav('login');
+  if(typeof tab==='string') C.tab=tab;
+  if(C.user && C.state!=='loading'){ if(C.state==='ok') showWho(); else showStatus(); return; }
+  const up=C.tab==='up';
+  render('<div class="card"><div class="tabs"><button id="tin" class="'+(up?'':'on')+'">로그인</button><button id="tup" class="'+(up?'on':'')+'">가입 신청</button></div>'+
+    '<p class="note">'+(up?'보호자가 가입해요. 운영자가 승인하면 이어서 할 수 있어요.':'가입한 보호자 계정으로 들어가요.')+'</p>'+GOOGLE()+
+    (up?NAMEBOX:'')+
+    '<input type="email" id="le" placeholder="이메일" autocomplete="username" aria-label="이메일" style="margin-top:8px">'+
+    '<input type="password" id="lw" placeholder="'+(up?'비밀번호 (6자 이상)':'비밀번호')+'" autocomplete="'+(up?'new-password':'current-password')+'" aria-label="비밀번호" style="margin-top:8px">'+
+    (up?CONSENT:'')+
+    '<div class="err" id="lerr">'+(C.state==='loading'?'불러오는 중…':'')+'</div>'+
+    '<button class="btn primary wide" id="lb">'+(up?'가입 신청':'로그인')+'</button>'+
+    (up?'':'<p style="text-align:center;margin:8px 0 0"><button class="btn sm ghost" id="lr">비밀번호 다시 정하기</button><button class="btn sm ghost" id="lp">개인정보 안내</button></p>')+
+    '</div><button class="btn ghost wide" id="lx">돌아가기</button>');
+  byId('tin',()=>showLogin('in')); byId('tup',()=>showLogin('up'));
+  byId('lg',googleIn); byId('lp',showPrivacy); byId('lx',goBack);
+  const go=()=>{
+    const email=val('le'), pw=document.getElementById('lw').value;
+    if(!up) return authRun(({au, auth})=>au.signInWithEmailAndPassword(auth, email, pw));
+    const name=val('lnm');
+    if(!name) return lerr('보호자 이름을 입력해 주세요.');
+    if(!document.getElementById('lag').checked) return lerr('개인정보 수집·이용에 동의해 주세요.');
+    C.pendingName=name;
+    return authRun(({au, auth})=>au.createUserWithEmailAndPassword(auth, email, pw));
+  };
+  byId('lb',go);
+  document.getElementById('lw').onkeydown=e=>{ if(e.key==='Enter') go(); };
+  byId('lr',async()=>{
+    const email=val('le'); if(!email) return lerr('이메일을 먼저 입력해 주세요.');
+    try{ const {au, auth}=await fbLoad(); await au.sendPasswordResetEmail(auth, email); lerr('가입된 이메일이면 비밀번호를 다시 정하는 메일이 가요. 스팸함도 확인해 주세요.'); }
+    catch(e){ lerr(authErr(e)); }
+  });
+}
+/* 로그인했지만 아직 이어하기를 못 하는 상태 */
+function showStatus(){
+  const head='<div class="card"><p class="note" style="margin:0">'+esc(C.user.email||'')+'</p>';
+  const foot='<button class="btn wide" id="lc" style="margin-top:8px">이 기기에서 계속하기</button>'+
+    '<p style="text-align:center;margin:8px 0 0"><button class="btn sm ghost" id="lo">로그아웃</button><button class="btn sm ghost" id="lv">탈퇴</button></p></div>';
+  if(C.state==='apply'){
+    render(head+'<h2>가입 신청</h2><p class="note">보호자 이름을 적고 신청해 주세요.</p>'+NAMEBOX+CONSENT+'<div class="err" id="lerr"></div><button class="btn primary wide" id="la">신청하기</button>'+foot);
+    byId('la',async()=>{
+      const name=val('lnm');
+      if(!name) return lerr('보호자 이름을 입력해 주세요.');
+      if(!document.getElementById('lag').checked) return lerr('개인정보 수집·이용에 동의해 주세요.');
+      C.pendingName=name; await cloudSyncIn(); showLogin();
+    });
+    byId('lp',showPrivacy);
+  }else{
+    render(head+'<h2>'+(C.state==='wait'?'승인 기다리는 중':C.state==='blocked'?'승인되지 않았어요':'연결 문제')+'</h2><p>'+esc(C.msg)+'</p>'+
+      (C.state==='blocked'?'':'<button class="btn primary wide" id="lk">다시 확인하기</button>')+foot);
+    byId('lk',async()=>{ await cloudSyncIn(); showLogin(); });
+  }
+  byId('lc',()=>{ if(P()) showTopics(); else showHome(); });
+  byId('lo',cloudLogout); byId('lv',cloudLeave);
+}
+function lastLine(p){
+  const s=p.sessions[p.sessions.length-1]; if(!s) return '아직 푼 기록이 없어요';
+  const d=new Date(s.t); return '마지막 공부: '+(d.getMonth()+1)+'/'+d.getDate()+(TP[s.topic]?' · '+TP[s.topic].nm:'');
+}
+function showWho(){
+  if(C.state!=='ok'){ showLogin(); return; }
+  nav('who');
+  const names=Object.keys(S.profiles);
+  render('<h2>누가 공부할까요?</h2>'+(C.msg?'<div class="card donecard">'+esc(C.msg)+'</div>':'')+
+    names.map(n=>'<button class="btn wide who1" data-n="'+esc(n)+'"><b>'+esc(n)+'</b><small>'+esc(lastLine(S.profiles[n]))+'</small></button>').join('')+
+    '<div class="card"><label for="nk"><b>아이 별명 '+(names.length?'추가':'만들기')+'</b></label><input type="text" id="nk" maxlength="12" placeholder="예: 민지" autocomplete="off" style="margin-top:6px"><div class="err" id="nerr"></div><button class="btn wide" id="na">시작하기</button></div>'+
+    (isAdminUser()?'<button class="btn wide" id="adm">가입 신청 관리 (운영자)</button>':'')+
+    '<p class="foot">'+esc(C.user.email||'')+'<br><button class="btn sm ghost" id="lo">로그아웃</button><button class="btn sm ghost" id="lv">탈퇴</button></p>');
+  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ S.cur=b.dataset.n; C.msg=''; save(); showTopics(); });
+  const add=()=>{ const v=val('nk');
+    if(!v){ document.getElementById('nerr').textContent='별명을 입력해 주세요.'; return; }
+    if(!S.profiles[v]) S.profiles[v]=newProf(); S.cur=v; C.msg=''; save(); showTopics(); };
+  byId('na',add);
+  document.getElementById('nk').onkeydown=e=>{ if(e.key==='Enter') add(); };
+  byId('lo',cloudLogout); byId('lv',cloudLeave); byId('adm',showAdmin);
+}
+/* 운영자: 가입 신청 관리 (막는 것은 보안 규칙이 함) */
+const APP_ST={pending:'기다림', approved:'승인', rejected:'거절', revoked:'승인 취소'};
+async function showAdmin(){
+  if(!isAdminUser()){ showLogin(); return; }
+  nav('admin');
+  render('<h2>가입 신청 관리</h2><p class="note">불러오는 중…</p>');
+  let list=[];
+  try{
+    const {fs, db}=await fbLoad();
+    const snap=await fs.getDocs(fs.collection(db,'applications'));
+    snap.forEach(d=>list.push(Object.assign({uid:d.id}, d.data())));
+  }catch(e){ render('<h2>가입 신청 관리</h2><p>목록을 불러오지 못했어요. 보안 규칙의 운영자 UID를 확인해 주세요.</p><button class="btn wide" id="adb">돌아가기</button>'); byId('adb',goBack); return; }
+  const when=v=>{ try{ const d=v&&v.toDate?v.toDate():null; return d?(d.getMonth()+1)+'/'+d.getDate():''; }catch(e){ return ''; } };
+  const acts=a=>a.status==='pending'?[['approved','승인'],['rejected','거절']]:a.status==='approved'?[['revoked','승인 취소']]:[['approved','다시 승인'],['delete','신청서 지우기']];
+  render('<h2>가입 신청 관리</h2>'+['pending','approved','rejected','revoked'].map(st=>{
+      const rows=list.filter(a=>a.status===st);
+      if(!rows.length && st!=='pending') return '';
+      return '<div class="card"><h3 style="margin-top:0">'+APP_ST[st]+' ('+rows.length+')</h3>'+(rows.length?'<ul class="rl">'+rows.map(a=>
+        '<li><div style="flex:1;min-width:0"><b>'+esc(a.name||'(이름 없음)')+'</b><small style="overflow-wrap:anywhere">'+esc(a.email)+' '+when(a.at)+'</small><div class="row">'+
+        acts(a).map(([to,l])=>'<button class="btn sm" data-u="'+esc(a.uid)+'" data-to="'+to+'">'+l+'</button>').join('')+'</div></div></li>').join('')+'</ul>':'<p class="note">없어요.</p>')+'</div>';
+    }).join('')+'<button class="btn wide" id="adr">새로고침</button><button class="btn ghost wide" id="adb">돌아가기</button>');
+  byId('adr',showAdmin); byId('adb',goBack);
+  app.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{
+    if(b.dataset.to!=='approved' && !confirm('이 신청을 '+(APP_ST[b.dataset.to]||'지우기')+' 처리할까요?')) return;
+    try{ const {fs, db}=await fbLoad(), ref=fs.doc(db,'applications',b.dataset.u);
+      if(b.dataset.to==='delete') await fs.deleteDoc(ref); else await fs.updateDoc(ref, {status:b.dataset.to, decidedAt:fs.serverTimestamp()}); }
+    catch(e){ alert('바꾸지 못했어요. 다시 해 주세요.'); return; }
+    showAdmin();
+  });
+}
+function accountCard(){
+  if(!cloudCan()) return '';
+  if(!C.user) return '<div class="card"><h3 style="margin-top:0">다른 기기에서도 이어서</h3><p class="note">로그인하면 휴대폰·컴퓨터 어디서든 이어서 할 수 있어요.</p><button class="btn wide" id="ac-in">로그인 · 가입 신청</button></div>';
+  return '<div class="card"><h3 style="margin-top:0">계정</h3><p class="note">'+esc(C.user.email||'')+'<br>'+
+    (C.state==='ok'?'기록을 계정에 저장하고 있어요.':esc(C.msg||'아직 이어하기를 쓸 수 없어요.'))+'</p>'+
+    '<div class="row">'+(C.state==='ok'?'<button class="btn sm" id="ac-who">아이 바꾸기</button><button class="btn sm" id="ac-wipe">문법 기록 모두 지우기</button>':'<button class="btn sm" id="ac-in">가입 상태 보기</button>')+
+    (isAdminUser()?'<button class="btn sm" id="ac-adm">가입 신청 관리</button>':'')+
+    '<button class="btn sm" id="ac-out">로그아웃</button><button class="btn sm ghost" id="ac-leave">탈퇴</button><button class="btn sm ghost" id="ac-pv">개인정보 안내</button></div></div>';
+}
+function bindAccount(){
+  byId('ac-in', ()=>showLogin()); byId('ac-who', showWho); byId('ac-wipe', cloudWipe); byId('ac-out', cloudLogout);
+  byId('ac-leave', cloudLeave); byId('ac-pv', showPrivacy); byId('ac-adm', showAdmin);
+}
+
+
 window.__gw={grade, norm, Q, BY_TOPIC, TOPICS};
 
 if(S.cur&&S.profiles[S.cur]) showTopics(); else showHome();
+cloudInit();
 })();
 
 </script>
