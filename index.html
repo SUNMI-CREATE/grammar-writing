@@ -1654,9 +1654,9 @@ function showPlan(){
    - 설정값: src/firebase_config.json(웹 앱 값), src/admin_uid.txt(운영자 UID). 비어 있으면 로그인 기능이 숨겨짐
    - 이 파일은 build.ps1이 30_app.js의 __CLOUD__ 자리에 끼워 넣음 */
 const FB_VER='13.4.0';
-const FB_CONFIG={};
-const ADMIN_UID='__ADMIN_UID__';
-const PRIVACY_OWNER='__PRIVACY_OWNER__';
+const FB_CONFIG={"apiKey":"AIzaSyDCc8z6LsQML_5tx1X7-qd18ccmpGMG1h0","authDomain":"grammar-writing.firebaseapp.com","projectId":"grammar-writing","storageBucket":"grammar-writing.firebasestorage.app","messagingSenderId":"43415555901","appId":"1:43415555901:web:61233597ecfe474e01ff54"};
+const ADMIN_UID='nJkUPmHgzrQAbcX4kjWQ7ZEumYo2';
+const PRIVACY_OWNER='alledu911@gmail.com';
 const POLICY_VER='2026-12-08';
 /* state: off(로그인 안 함) · loading · ok(저장 중) · apply(신청 전) · wait(승인 전) · blocked(거절·취소) · error(연결 문제) */
 const C={user:null, state:'off', synced:{}, msg:'', timer:null, busy:false, again:false, fresh:false, pendingName:null, note:''};
@@ -1850,7 +1850,7 @@ async function cloudLeave(){
 /* ── 화면 ── */
 function privacyHTML(){
   return '<h2 style="margin-top:0">개인정보 수집·이용 안내</h2><ul class="ex">'+
-    '<li><b>수집 항목</b>: 이메일 주소(아이디), 보호자 이름, 구글로 로그인하면 구글 계정 식별값, 아이 별명, 문제를 풀며 쓴 영어 문장, 점수·진행 상황, 공부 계획</li>'+
+    '<li><b>수집 항목</b>: 이메일 주소(아이디), 보호자 이름, 아이 별명, 문제를 풀며 쓴 영어 문장, 점수·진행 상황, 공부 계획</li>'+
     '<li><b>이용 목적</b>: 가입 승인(회원 확인), 어느 기기에서든 이어서 공부하기</li>'+
     '<li><b>보관 기간</b>: 탈퇴할 때까지. 탈퇴하면 계정과 기록을 바로 지워요. 다만 거절되거나 승인이 취소된 신청 정보(이메일·이름)는 탈퇴해도 남으며, 아래 문의처로 요청하면 운영자가 지워요.</li>'+
     '<li><b>처리 위탁·보관 장소</b>: Google Firebase(인증·데이터 저장)</li>'+
@@ -1871,7 +1871,8 @@ const val=id=>{ const e=document.getElementById(id); return e?e.value.trim():'';
 const lerr=t=>{ const e=document.getElementById('lerr'); if(e) e.textContent=t; };
 const CONSENT='<label class="consent"><input type="checkbox" id="lag"> <span>개인정보 수집·이용에 동의해요 (필수)</span></label><button class="btn sm ghost" id="lp">개인정보 안내 보기</button>';
 const NAMEBOX='<input type="text" id="lnm" maxlength="30" placeholder="보호자 이름" aria-label="보호자 이름" autocomplete="name" style="margin-top:8px">';
-const GOOGLE=()=>window.IN_KAKAO?'<p class="note">카톡 안에서는 구글 로그인이 안 돼요. 크롬·사파리로 열어 주세요.</p>':'<button class="btn wide" id="lg">구글로 계속하기</button>';
+const GOOGLE_ON=false;   // Google sign-in off: operator does not want a support email shown
+const GOOGLE=()=>!GOOGLE_ON?'':window.IN_KAKAO?'<p class="note">카톡 안에서는 구글 로그인이 안 돼요. 크롬·사파리로 열어 주세요.</p>':'<button class="btn wide" id="lg">구글로 계속하기</button>';
 async function authRun(fn){
   lerr('처리하는 중…'); C.fresh=true;
   try{ await fn(await fbLoad()); }catch(e){ C.fresh=false; C.pendingName=null; lerr(authErr(e)); }
