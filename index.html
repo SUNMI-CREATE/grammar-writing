@@ -195,6 +195,10 @@ input[type=date]{padding:10px 12px;border:1.5px solid var(--line);border-radius:
 .prog i{display:block;height:100%;background:var(--brand);border-radius:5px}
 .legend{font-size:13px;color:var(--sub);text-align:center;margin-top:8px}
 .moved{font-size:14px;color:var(--mid-ink);background:var(--mid-soft);border-radius:10px;padding:8px 10px;margin-top:8px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.ov .card{width:100%;max-width:340px;margin:0}
+.qnav{display:flex;justify-content:space-between;gap:8px;margin:0 0 10px}
+.btn.rec{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
 </style>
 </head>
 <body>
@@ -904,7 +908,7 @@ try{ const x=JSON.parse(localStorage.getItem(KEY)||'null'); if(x&&x.profiles) S=
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function newProf(){ return {sessions:[], seen:{}, wrong:{}, claims:[], star:{}, best:{}}; }
 const P=()=>S.profiles[S.cur];
-/* 4가지 유형을 끝냈는지: 골고루 풀기(8문제)는 4유형 모두, 한 유형만 풀기는 그 유형 하나를 끝낸 것으로 친다 */
+/* 4가지 유형을 끝냈는지: 유형별 연습은 그 유형 하나를 끝낸 것으로 친다 (예전 '골고루 풀기' 기록은 4유형 모두) */
 function typesDone(p, tid, since){
   const st=new Set();
   p.sessions.forEach(s=>{ if(s.topic!==tid || (since && s.t<since)) return;
@@ -921,7 +925,7 @@ function progHTML(st){
 }
 function status(tid){
   const p=P(); if(!BY_TOPIC[tid]) return ['soon','준비 중'];
-  if(p&&(p.star[tid]||0)>=2) return ['star','잘해요 ★'];
+  if(p&&isStar(p,tid)) return ['star','잘해요 ★'];
   if(p&&allTypes(typesDone(p,tid))) return ['done','완료 ✓'];
   if(p&&p.sessions.some(s=>s.topic===tid)) return ['ing','연습 중'];
   return ['none','안 해 봄'];
@@ -941,20 +945,78 @@ function kakaoCard(){
     '<button class="btn primary" onclick="openOutside()">크롬·사파리로 열기</button>'+
     '<p class="note" style="margin-top:8px">버튼이 안 되면: 화면 오른쪽 위(또는 아래)의 <b>⋯</b> 또는 <b>⋮</b> → <b>다른 브라우저로 열기</b></p></div>';
 }
-function render(html){ app.innerHTML=topbar()+kakaoCard()+html; window.scrollTo(0,0); }
+function render(html){ closeModal(); app.innerHTML=topbar()+kakaoCard()+html; window.scrollTo(0,0); }
+
+/* ---------- 뒤로 가기 ---------- */
+/* 화면을 옮길 때 브라우저 방문 기록에 남겨, 휴대폰 '뒤로' 버튼이 앱의 이전 화면으로 가게 한다. */
+let NS=[], NI=-1, skipPop=0, popping=false, modal=null;
+const sameScr=(a,b)=>!!a&&!!b&&a.s===b.s&&a.a===b.a;
+function nav(s,a){
+  if(popping) return;
+  const to={s, a:a||''}, cur=NS[NI];
+  try{
+    if(!cur){ NI=0; NS=[to]; history.replaceState({i:0},''); return; }
+    if(sameScr(cur,to)) return;
+    if(NI>0 && sameScr(NS[NI-1],to)){ NI--; skipPop++; history.back(); return; }
+    if(cur.s==='quiz'||cur.s==='result'||cur.s==='home'){ NS[NI]=to; history.replaceState({i:NI},''); return; }
+    NI++; NS.length=NI; NS.push(to); history.pushState({i:NI},'');
+  }catch(e){}
+}
+function showScreen(x){
+  if(!P()){ showHome(); return; }
+  const s=x?x.s:'topics';
+  if(s==='intro') showIntro(x.a); else if(s==='rec') showRecords(); else if(s==='plan') showPlan();
+  else if(s==='planSetup') showPlanSetup(); else if(s==='mix') showMix(); else if(s==='home') showHome(); else showTopics();
+}
+const solving=()=>!!R&&!R.done;
+function hasWork(){
+  const ta=document.getElementById('ans');
+  return R.items.length>0 || !!(ta&&ta.value.trim()) || (R.qs[R.i].type==='arr' && (R.order||[]).length>0);
+}
+function closeModal(){ if(modal){ modal.remove(); modal=null; } }
+function askQuit(onLeave){
+  closeModal();
+  modal=document.createElement('div'); modal.className='ov';
+  modal.innerHTML='<div class="card" role="dialog" aria-modal="true"><h3 style="margin-top:0">그만 풀까요?</h3>'+
+    '<p class="note">'+(R.items.length?'지금까지 푼 '+R.items.length+'문제는':'쓰던 답은')+' 저장되지 않아요.</p>'+
+    '<button class="btn primary wide" data-m="stay">계속 풀기</button><button class="btn wide" data-m="leave" style="margin-top:8px">그만하고 나가기</button></div>';
+  modal.onclick=e=>{ const b=e.target.closest('[data-m]'); if(!b) return;
+    const leave=b.dataset.m==='leave'; closeModal(); if(leave){ R=null; onLeave(); } };
+  document.body.appendChild(modal);
+}
+/* '‹ 나가기': 풀기 시작했던 화면으로 */
+function leaveQuiz(){
+  const go=()=>{ if(NI>0) history.back(); else { R=null; showTopics(); } };
+  if(hasWork()) askQuit(go); else { R=null; go(); }
+}
+window.addEventListener('popstate',e=>{
+  if(skipPop){ skipPop--; return; }
+  const i=e.state&&typeof e.state.i==='number'?e.state.i:0;
+  if(solving() && i<NI){
+    /* 문제 푸는 중에 '뒤로': 다시 보기·묻는 창은 닫고, 풀던 것이 있으면 먼저 묻는다 */
+    const stay=()=>{ skipPop++; history.forward(); };
+    if(modal){ stay(); closeModal(); return; }
+    if(R.review){ stay(); closeReview(); return; }
+    if(hasWork()){ stay(); askQuit(()=>history.back()); return; }
+    R=null;
+  }
+  closeModal();
+  NI=i; popping=true; try{ showScreen(NS[i]); }finally{ popping=false; }
+});
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-go]'); if(!b) return;
   const g=b.dataset.go;
-  if(g==='topics') (S.cur?showTopics():showHome());
-  else if(g==='rec') showRecords();
+  const go=()=>{ if(g==='topics') (S.cur?showTopics():showHome()); else if(g==='rec') showRecords(); };
+  if(solving() && hasWork()) askQuit(go); else { if(solving()) R=null; go(); }
 });
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
 /* ---------- 처음 화면 ---------- */
 function showHome(){
+  nav('home');
   const names=Object.keys(S.profiles);
   render('<div class="card"><h1>배운 문법으로<br>영어 문장을 직접 써 봐요</h1>'+
-    '<p class="lead">문법 주제를 하나 고르면 8문제를 풀어요. 쉬운 단어 배열부터 학교 서술형 같은 조건 맞춰 쓰기까지 차례로 나와요.</p>'+
+    '<p class="lead">문법 주제를 하나 골라 4단계로 연습해요. 쉬운 단어 배열부터 학교 서술형 같은 조건 맞춰 쓰기까지 있어요.</p>'+
     '<label for="nick"><b>별명</b> <span class="note">(기록을 나눠 저장해요. 형제가 같이 써도 돼요)</span></label>'+
     '<input type="text" id="nick" maxlength="12" placeholder="예: 민지" autocomplete="off" style="margin-top:6px">'+
     '<div class="err" id="err"></div>'+
@@ -971,9 +1033,10 @@ function showHome(){
 
 /* ---------- 문법 주제 고르기 ---------- */
 function showTopics(){
+  nav('topics');
   const g=S.grade||1;
   const list=TOPICS.filter(t=>t.g===g);
-  render(todayCard()+'<h2>문법 주제 고르기</h2>'+
+  render(todayCard()+mixCard()+'<h2>문법 주제 고르기</h2>'+
     '<p class="note">시중 중학 문법책(문제집) 순서예요. 학년은 안내일 뿐, 아무 주제나 골라도 돼요.</p>'+
     '<div class="tabs">'+[1,2,3].map(x=>'<button data-g="'+x+'" class="'+(x===g?'on':'')+'">중'+x+'</button>').join('')+'</div>'+
     '<div class="topics">'+list.map(t=>{
@@ -983,51 +1046,49 @@ function showTopics(){
         (t.note?'<small>📘 '+esc(t.note)+'</small>':'')+'</span><span class="stt '+k+'">'+lb+'</span></button>';
     }).join('')+'</div>');
   bindToday();
+  const mx=document.getElementById('mix'); if(mx) mx.onclick=()=>showMix();
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ S.grade=+b.dataset.g; save(); showTopics(); });
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ if(BY_TOPIC[b.dataset.t]) showIntro(b.dataset.t); });
 }
 
 /* ---------- 주제 첫 화면 ---------- */
 function showIntro(tid){
+  nav('intro',tid);
   const t=TP[tid], p=P();
-  const best=p.best[tid], td=typesDone(p,tid);
-  const prog=allTypes(td)?'<div class="card donecard"><b>🎉 학습 완료</b>4가지 유형을 모두 끝낸 주제예요. 다시 풀며 복습해도 좋아요.</div>'
-    :td.size?'<div class="card">'+progHTML(td)+'</div>':'';
+  const td=typesDone(p,tid), next=nextType(td);
+  const prog=allTypes(td)?'<div class="card donecard"><b>🎉 학습 완료</b>4가지 유형을 모두 끝낸 주제예요. 다시 풀며 복습해도 좋아요.</div>':'';
   render(prog+'<div class="card"><span class="pill">'+esc('중'+t.g+' · '+t.no+'번')+'</span>'+
     '<h1 style="margin-top:8px">'+esc(t.nm)+'</h1><p class="lead">'+esc(t.rg)+'</p>'+
     '<h3>30초 복습</h3><ul class="ex">'+t.tip.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
     '<h3>예문</h3><ul class="ex">'+t.ex.map(x=>'<li class="en">'+esc(x)+'</li>').join('')+'</ul>'+
-    '</div><div class="card"><h3 style="margin-top:0">4가지 유형 골고루 풀기</h3>'+
-    '<p class="note">쉬운 것부터 2문제씩, 모두 8문제예요.</p>'+stepsHTML(-1)+
-    (best!=null?'<p class="note" style="margin-top:10px">지금까지 가장 높은 점수: '+best+'점 / 16점</p>':'')+
-    '<button class="btn primary wide" id="start" style="margin-top:10px">쓰기 시작 (8문제, 약 10분)</button></div>'+
-    '<div class="card"><h3 style="margin-top:0">한 유형만 골라 풀기</h3>'+
-    '<p class="note">고른 유형만 '+'3문제 풀어요. 서술형만 집중해서 연습하고 싶을 때 좋아요.</p>'+
-    '<div class="typesel">'+TYPES.map((ty,k)=>'<button class="btn'+(td.has(ty)?' did':'')+'" data-ty="'+ty+'"><span class="sn">'+(k+1)+'</span>'+TYPE_NM[ty]+(td.has(ty)?'<span class="ck">✓</span>':'')+'</button>').join('')+'</div></div>'+
+    '</div><div class="card"><h3 style="margin-top:0">4단계 쓰기 연습</h3>'+
+    '<p class="note">1번부터 차례로 풀면 좋아요. 유형마다 3문제이고, 4가지를 다 풀면 학습 완료예요.'+(td.size&&next?' <b>(지금 '+td.size+'개 끝)</b>':'')+'</p>'+
+    '<div class="typesel">'+TYPES.map((ty,k)=>'<button class="btn'+(td.has(ty)?' did':'')+(ty===next?' rec':'')+'" data-ty="'+ty+'"><span class="sn">'+(k+1)+'</span>'+TYPE_NM[ty]+(td.has(ty)?'<span class="ck">✓</span>':'')+'</button>').join('')+'</div></div>'+
     '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
-  document.getElementById('start').onclick=()=>startSession(tid, pickQs(tid), 'normal');
-  app.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{
-    const ty=b.dataset.ty;
-    startSession(tid, shuffle(BY_TOPIC[tid].filter(q=>q.type===ty)), 'type', ty);
-  });
+  app.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>startType(tid, b.dataset.ty));
 }
 const TYPES=['arr','fix','ko','cond'];
-/* 4단계 순서 표시. cur: 지금 단계(0~3), -1이면 순서만 보여 줌 */
-function stepsHTML(cur){
-  return '<ol class="steps">'+TYPES.map((ty,k)=>'<li class="'+(k===cur?'cur':k<cur?'done':'')+'"><span class="sn">'+(k+1)+'</span>'+TYPE_NM[ty]+'</li>').join('')+'</ol>';
+const nextType=done=>TYPES.find(ty=>!done.has(ty))||'';
+function startType(tid, ty){ startSession(tid, shuffle(BY_TOPIC[tid].filter(q=>q.type===ty)), 'type', ty); }
+/* 유형별 가장 좋았던 정답률(0~1). 예전의 '골고루 풀기' 기록도 함께 센다 */
+function typeBest(p, tid){
+  const best={};
+  p.sessions.forEach(s=>{ if(s.topic!==tid || (s.mode!=='type'&&s.mode!=='normal')) return;
+    const sum={}; (s.items||[]).forEach(x=>{ const q=Q[x.id]; if(!q) return; const v=sum[q.type]=sum[q.type]||[0,0]; v[0]+=x.p; v[1]+=2; });
+    Object.keys(sum).forEach(ty=>{ best[ty]=Math.max(best[ty]||0, sum[ty][0]/sum[ty][1]); }); });
+  return best;
 }
-function pickQs(tid){
-  const p=P(), out=[];
-  ['arr','fix','ko','cond'].forEach(ty=>{
-    const pool=shuffle(BY_TOPIC[tid].filter(q=>q.type===ty)).sort((a,b)=>(p.seen[a.id]||0)-(p.seen[b.id]||0));
-    out.push(...pool.slice(0,2));
-  });
-  return out;
+const topicRate=(p,tid)=>{ const v=Object.values(typeBest(p,tid)); return v.length?v.reduce((a,b)=>a+b,0)/v.length:0; };
+/* 잘해요 ★: 4가지 유형 모두에서 정답률 75% 이상 (예전 기준으로 받은 ★도 유지) */
+function isStar(p, tid){
+  const b=typeBest(p,tid);
+  return (p.star[tid]||0)>=2 || TYPES.every(ty=>(b[ty]||0)>=0.75);
 }
 
 /* ---------- 문제 풀기 ---------- */
 let R=null; // 진행 중인 연습
 function startSession(tid, qs, mode, ty){
+  nav('quiz');
   R={tid, mode, ty:ty||'', qs, i:0, items:[]};
   showQ();
 }
@@ -1044,18 +1105,42 @@ function showQ(){
     if(q.type==='cond') body+='<ul class="conds">'+q.cond.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>';
     body+='<textarea id="ans" class="en" rows="3" placeholder="영어 문장을 쓰세요" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="내 답"></textarea>';
   }
-  render('<div class="card"><div class="qmeta"><span class="pill">'+TYPE_NM[q.type]+'</span><span>'+(R.i+1)+' / '+n+'</span></div>'+
+  render('<div class="qnav"><button class="btn sm" id="quit">‹ 나가기</button>'+(R.i>0?'<button class="btn sm" id="prev">‹ 이전 문제</button>':'')+'</div>'+
+    '<div class="card"><div class="qmeta"><span class="pill">'+TYPE_NM[q.type]+'</span><span>'+(R.i+1)+' / '+n+'</span></div>'+
     '<div class="bar"><i style="width:'+Math.round(R.i/n*100)+'%"></i></div>'+
-    (R.mode==='normal'?stepsHTML(TYPES.indexOf(q.type)):'')+
-    (R.mode==='type'?'<p class="note" style="margin-bottom:6px">'+esc(tname(t))+' · '+TYPE_NM[R.ty]+'만 연습</p>':'')+
+    (R.mode==='type'?'<p class="note" style="margin-bottom:6px">'+esc(tname(t))+' · '+TYPE_NM[R.ty]+'</p>':'')+
     (R.mode==='retry'?'<p class="note" style="margin-bottom:6px">'+esc(tname(t))+'</p>':'')+
+    (R.mode==='mix'?'<p class="note" style="margin-bottom:6px">🔀 섞어서 점검 · 어떤 문법인지 생각해 보세요</p>':'')+
     '<p class="note">'+TYPE_HOW[q.type]+'</p>'+body+
-    '<div id="fbx"></div><button class="btn primary wide" id="chk" style="margin-top:12px">확인</button></div>'+
-    '<button class="btn ghost wide" id="quit">그만하고 주제 목록으로</button>');
+    '<div id="fbx"></div><button class="btn primary wide" id="chk" style="margin-top:12px">확인</button></div>');
   if(q.type==='arr') wireChips();
   else{ const ta=document.getElementById('ans'); ta.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); document.getElementById('chk').click(); } }; }
   document.getElementById('chk').onclick=check;
-  document.getElementById('quit').onclick=()=>{ if(!R.items.length||confirm('지금까지 푼 문제는 저장되지 않아요. 그만할까요?')){ R=null; showTopics(); } };
+  document.getElementById('quit').onclick=leaveQuiz;
+  const pv=document.getElementById('prev'); if(pv) pv.onclick=()=>showReview(R.i-1);
+}
+/* 푼 문제 다시 보기 (보기만). 풀던 화면은 그대로 떼어 두었다가 다시 붙여, 쓰던 답이 남는다 */
+function showReview(k){
+  if(!R.review){
+    const keep=document.createDocumentFragment(), y=window.scrollY;
+    while(app.firstChild) keep.appendChild(app.firstChild);
+    R.review={keep, y};
+  }
+  const q=R.qs[k], x=R.items[k], g=grade(q, x.a, S.strict);
+  render('<div class="qnav">'+(k>0?'<button class="btn sm" id="older">‹ 더 이전</button>':'<span></span>')+'<button class="btn sm" id="back1">지금 문제로 ›</button></div>'+
+    '<div class="card"><div class="qmeta"><span class="pill">'+TYPE_NM[q.type]+'</span><span>'+(k+1)+' / '+R.qs.length+' · 다시 보기</span></div>'+
+    (q.type==='fix'?'<p class="note" style="margin:0">틀린 문장</p><div class="given bad en">'+esc(q.given)+'</div><p class="hintw">뜻: '+esc(q.ko)+'</p>':'<p class="ko">'+esc(q.ko)+'</p>')+
+    (q.type==='cond'?'<ul class="conds">'+q.cond.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>':'')+
+    feedbackHTML(q, x.a, g)+
+    '<p class="note" style="text-align:center">보기만 할 수 있고 답은 고칠 수 없어요.</p>'+
+    '<button class="btn primary wide" id="back2">지금 문제로 돌아가기</button></div>');
+  const o=document.getElementById('older'); if(o) o.onclick=()=>showReview(k-1);
+  document.getElementById('back1').onclick=closeReview;
+  document.getElementById('back2').onclick=closeReview;
+}
+function closeReview(){
+  const v=R.review; if(!v) return;
+  R.review=null; app.innerHTML=''; app.appendChild(v.keep); window.scrollTo(0,v.y);
 }
 function shuffleChips(q){
   const ws=q.given.split('/').map(s=>s.trim()).filter(Boolean);
@@ -1102,9 +1187,10 @@ function check(){
 function diffHTML(ops){
   return ops.map(([o,w])=>o==='='?esc(w):o==='-'?'<span class="d-del">'+esc(w)+'</span>':'<span class="d-add">'+esc(w)+'</span>').join(' ');
 }
-function showFeedback(q, raw, g){
+function feedbackHTML(q, raw, g){
   const head=g.score===2?'⭕ 정답이에요 (2점)':g.score===1?'🔺 거의 맞았어요 (1점)':'✖ 다시 볼까요 (0점)';
   let h='<div class="fb s'+g.score+'"><h3>'+head+'</h3>';
+  if(R.mode==='mix') h+='<p style="margin:0 0 6px"><b>'+esc(tname(TP[q.topic]))+'</b> 문제였어요.</p>';
   if(g.score<2){
     h+='<div class="lbl">내 답</div><div class="en">'+esc(raw)+'</div>';
     h+='<div class="lbl">고쳐 보면 <span style="font-weight:400">(지울 곳은 줄, 넣을 곳은 굵게)</span></div><div class="en">'+diffHTML(g.ops)+'</div>';
@@ -1113,15 +1199,18 @@ function showFeedback(q, raw, g){
   const others=q.ans.filter(a=>a!==g.best && a!==raw);
   if(others.length) h+='<div class="lbl">이렇게 써도 맞아요</div><div class="en">'+others.map(esc).join('<br>')+'</div>';
   if(g.notes.length) h+='<div class="lbl">고칠 점</div><ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
-  if(g.score<2 && q.type!=='arr') h+='<div class="claim"><button class="btn sm" id="claim">제 답도 맞는 것 같아요</button></div>';
-  h+='</div>';
-  document.getElementById('fbx').innerHTML=h;
+  return h+'</div>';
+}
+function showFeedback(q, raw, g){
+  document.getElementById('fbx').innerHTML=feedbackHTML(q, raw, g);
+  if(g.score<2 && q.type!=='arr') document.querySelector('#fbx .fb').insertAdjacentHTML('beforeend','<div class="claim"><button class="btn sm" id="claim">제 답도 맞는 것 같아요</button></div>');
   const c=document.getElementById('claim');
   if(c) c.onclick=()=>{ P().claims.push({id:q.id, a:raw, t:Date.now()}); save(); c.outerHTML='<span>기록해 두었어요. \'내 기록\'에 모아 두니 선생님이나 부모님께 확인받아 보세요.</span>'; };
 }
 
 /* ---------- 결과 ---------- */
 function finish(){
+  R.done=true; nav('result');
   const p=P(), max=R.qs.length*2, score=R.items.reduce((s,x)=>s+x.p,0);
   R.items.forEach(x=>{
     p.seen[x.id]=(p.seen[x.id]||0)+1;
@@ -1130,45 +1219,46 @@ function finish(){
   const wasAll=R.tid?allTypes(typesDone(p,R.tid)):true;
   p.sessions.push({t:Date.now(), topic:R.tid, mode:R.mode, ty:R.ty, score, max, items:R.items});
   const tdNow=R.tid?typesDone(p,R.tid):null, nowAll=!!tdNow&&allTypes(tdNow);
-  if(R.mode==='normal'){
-    p.best[R.tid]=Math.max(p.best[R.tid]||0, score);
-    if(score>=13) p.star[R.tid]=(p.star[R.tid]||0)+1;
-  }
   save();
+  if(R.mode==='mix'){ finishMix(); return; }
   const wrongIds=R.items.filter(x=>x.p<2).map(x=>x.id);
   const t=TP[R.tid];
   const msg=score===max?'모두 맞혔어요! 👏':score>=max*0.8?'아주 잘했어요!':score>=max*0.5?'절반 넘게 맞혔어요. 고칠 점만 다시 보면 돼요.':'틀린 문장을 다시 써 보면 금방 늘어요.';
-  const starNow=R.mode==='normal'&&(p.star[R.tid]||0)>=2;
   const doneMsg=(!wasAll&&nowAll)?'<div class="card donecard"><b>🎉 학습 완료!</b>'+esc(tname(t))+'<br>4가지 유형을 모두 끝냈어요.</div>'
     :(R.mode==='type'&&!nowAll)?'<div class="card">'+progHTML(tdNow)+'</div>':'';
+  const nx=(R.mode==='type'&&!nowAll)?nextType(tdNow):'';
   render(doneMsg+'<div class="card"><p class="note" style="margin:0">'+sessLabel(R)+'</p>'+
     '<div class="big">'+score+' <small>/ '+max+'점</small></div><p style="margin-top:6px">'+msg+'</p>'+
-    (R.mode==='normal'?'<p class="note">'+(starNow?'이 주제는 \'잘해요 ★\'를 받았어요.':'16점 중 13점 이상을 2번 받으면 \'잘해요 ★\'가 돼요. (지금 '+(p.star[R.tid]||0)+'번)')+'</p>':'')+
+    (R.mode==='type'?'<p class="note">'+(isStar(p,R.tid)?'이 주제는 \'잘해요 ★\'를 받았어요.':'4가지 유형 모두 6점 중 5점 이상이면 \'잘해요 ★\'가 돼요.')+'</p>':'')+
     '<ul class="rl">'+R.items.map(x=>{ const q=Q[x.id];
       return '<li><span class="pt p'+x.p+'">'+x.p+'점</span><div><small>'+TYPE_NM[q.type]+' · '+esc(q.ko)+'</small><div class="en">'+esc(x.a)+'</div>'+
         (x.p<2?'<small>정답: <span class="en">'+esc(q.ans[0])+'</span></small>':'')+'</div></li>'; }).join('')+'</ul>'+
-    (wrongIds.length?'<button class="btn primary wide" id="redo" style="margin-top:12px">틀린 것만 다시 쓰기 ('+wrongIds.length+'문제)</button>':'')+
-    (R.mode!=='retry'?'<button class="btn wide" id="again" style="margin-top:8px">'+(R.mode==='type'?'이 유형 다시 연습':'이 주제 다시 연습')+'</button>':'')+
+    (nx?'<button class="btn primary wide" id="nx" style="margin-top:12px">다음 유형: '+TYPE_NM[nx]+'</button>':'')+
+    (wrongIds.length?'<button class="btn '+(nx?'':'primary ')+'wide" id="redo" style="margin-top:12px">틀린 것만 다시 쓰기 ('+wrongIds.length+'문제)</button>':'')+
+    (R.mode==='type'?'<button class="btn wide" id="again" style="margin-top:8px">이 유형 다시 연습</button>':'')+
     (R.mode==='type'?'<button class="btn wide" id="other" style="margin-top:8px">다른 유형 고르기</button>':'')+
     '<button class="btn ghost wide" data-go="topics">주제 목록으로</button></div>');
   const tid=R.tid, ty=R.ty;
   const rd=document.getElementById('redo'); if(rd) rd.onclick=()=>startSession(tid, wrongIds.map(id=>Q[id]), 'retry');
-  const ag=document.getElementById('again'); if(ag) ag.onclick=()=>ty?startSession(tid, shuffle(BY_TOPIC[tid].filter(q=>q.type===ty)), 'type', ty):startSession(tid, pickQs(tid), 'normal');
+  const ag=document.getElementById('again'); if(ag) ag.onclick=()=>startType(tid, ty);
+  const nb=document.getElementById('nx'); if(nb) nb.onclick=()=>startType(tid, nx);
   const ot=document.getElementById('other'); if(ot) ot.onclick=()=>showIntro(tid);
 }
 function sessLabel(s){
+  if(s.mode==='mix') return '섞어서 점검';
   if(s.mode==='retry') return '다시 볼 문장';
   const t=TP[s.topic]; if(!t) return '';
-  return esc(tname(t))+(s.mode==='type'?' · '+TYPE_NM[s.ty]+'만':'');
+  return esc(tname(t))+(s.mode==='type'?' · '+TYPE_NM[s.ty]:'');
 }
 
 /* ---------- 내 기록 ---------- */
 function fmt(t){ const d=new Date(t); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function showRecords(){
   const p=P(); if(!p){ showHome(); return; }
-  const done=TOPICS.filter(t=>p.best[t.id]!=null);
+  nav('rec');
+  const done=TOPICS.filter(t=>typesDone(p,t.id).size);
   const wrong=Object.keys(p.wrong).filter(id=>Q[id]).sort((a,b)=>p.wrong[b].t-p.wrong[a].t);
-  const stars=TOPICS.filter(t=>(p.star[t.id]||0)>=2).length;
+  const stars=TOPICS.filter(t=>isStar(p,t.id)).length;
   const recent=p.sessions.slice(-10).reverse();
   render('<h2>'+esc(S.cur)+'의 기록</h2>'+
     '<div class="kv"><div>연습한 횟수<b>'+p.sessions.length+'번</b></div><div>잘해요 ★ 주제<b>'+stars+'개</b></div></div>'+
@@ -1177,8 +1267,8 @@ function showRecords(){
       return '<li><div><small>'+esc(tname(TP[q.topic]))+' · '+esc(q.ko)+'</small><div class="en">'+esc(p.wrong[id].a)+'</div></div></li>'; }).join('')+'</ul>'+
       '<button class="btn primary wide" id="rw" style="margin-top:10px">다시 써 보기 ('+Math.min(8,wrong.length)+'문제)</button>'
       :'<p class="note">아직 없어요.</p>')+'</div>'+
-    '<div class="card"><h3 style="margin-top:0">주제별 최고 점수</h3>'+
-    (done.length?'<ul class="rl">'+done.map(t=>{ const [k,lb]=status(t.id); return '<li><span class="pt '+(k==='star'?'p2':'p1')+'">'+p.best[t.id]+'/16</span><div>'+esc(tname(t))+'<small>'+lb+'</small></div></li>'; }).join('')+'</ul>':'<p class="note">아직 연습한 주제가 없어요.</p>')+'</div>'+
+    '<div class="card"><h3 style="margin-top:0">주제별 정답률</h3><p class="note">유형마다 가장 잘 푼 기록의 평균이에요.</p>'+
+    (done.length?'<ul class="rl">'+done.map(t=>{ const [k,lb]=status(t.id); return '<li><span class="pt '+(k==='star'?'p2':'p1')+'">'+Math.round(topicRate(p,t.id)*100)+'%</span><div>'+esc(tname(t))+'<small>'+lb+' · 유형 '+typesDone(p,t.id).size+'/4</small></div></li>'; }).join('')+'</ul>':'<p class="note">아직 연습한 주제가 없어요.</p>')+'</div>'+
     '<div class="card"><h3 style="margin-top:0">최근 연습</h3>'+
     (recent.length?'<ul class="rl">'+recent.map(s=>'<li><span class="pt p1">'+s.score+'/'+s.max+'</span><div>'+sessLabel(s)+'<small>'+fmt(s.t)+'</small></div></li>').join('')+'</ul>':'<p class="note">아직 없어요.</p>')+'</div>'+
     (p.claims.length?'<div class="card"><h3 style="margin-top:0">"제 답도 맞는 것 같아요" ('+p.claims.length+'개)</h3><p class="note">선생님이나 부모님이 확인해 주세요. 맞는 답이면 다음 버전에서 정답 목록에 넣을게요.</p><ul class="rl">'+
@@ -1217,6 +1307,98 @@ function showRecords(){
     };
     rd.readAsText(file);
   };
+}
+
+/* ---------- 섞어서 점검 ---------- */
+/* 여러 주제를 섞어 풀고, 푸는 동안에는 주제 이름을 숨긴다. 결과는 완료·최고 점수·★에 넣지 않는다. */
+const doneIds=p=>TOPICS.filter(t=>allTypes(typesDone(p,t.id))).map(t=>t.id);
+function mixCard(){
+  const n=doneIds(P()).length;
+  return '<div class="card"><h3 style="margin-top:0">🔀 섞어서 점검</h3>'+
+    (n>=2?'<p class="note">끝낸 주제 '+n+'개를 섞어서 풀어 봐요.</p><button class="btn primary wide" id="mix">점검하기</button>'
+         :'<p class="note" style="margin-bottom:0">주제 2개를 끝내면 열려요. (지금 '+n+'개)</p>')+'</div>';
+}
+function pickMix(p, ids, n){
+  const last={}; p.sessions.forEach(s=>(s.items||[]).forEach(x=>{ const q=Q[x.id]; if(q) last[q.topic]=Math.max(last[q.topic]||0, s.t); }));
+  /* 주제 우선순위: 오래 안 본 주제 → 점수가 낮았던 주제 */
+  const order=shuffle(ids).sort((a,b)=>(last[a]||0)-(last[b]||0) || topicRate(p,a)-topicRate(p,b));
+  const chosen=[], has=new Set(), tc={}, yc={};
+  const add=q=>{ chosen.push(q); has.add(q.id); tc[q.topic]=(tc[q.topic]||0)+1; yc[q.type]=(yc[q.type]||0)+1; };
+  /* 다시 볼 문장 먼저 (다른 문제도 섞이도록 절반까지만) */
+  Object.keys(p.wrong).filter(id=>Q[id]&&ids.includes(Q[id].topic)).sort((a,b)=>p.wrong[a].t-p.wrong[b].t)
+    .slice(0,Math.ceil(n/2)).forEach(id=>add(Q[id]));
+  while(chosen.length<n){
+    const open=order.filter(id=>BY_TOPIC[id].some(q=>!has.has(q.id)));
+    if(!open.length) break;
+    const tid=open.slice().sort((a,b)=>(tc[a]||0)-(tc[b]||0))[0];
+    add(shuffle(BY_TOPIC[tid].filter(q=>!has.has(q.id))).sort((a,b)=>(yc[a.type]||0)-(yc[b.type]||0) || (p.seen[a.id]||0)-(p.seen[b.id]||0))[0]);
+  }
+  /* 같은 주제가 연달아 나오지 않게 순서 정하기 */
+  const rest=shuffle(chosen), out=[];
+  while(rest.length){
+    const prev=out.length?out[out.length-1].topic:'';
+    const left={}; rest.forEach(q=>left[q.topic]=(left[q.topic]||0)+1);
+    let k=-1; rest.forEach((q,i)=>{ if(q.topic!==prev && (k<0 || left[q.topic]>left[rest[k].topic])) k=i; });
+    out.push(rest.splice(k<0?0:k,1)[0]);
+  }
+  return out;
+}
+function startMix(cfg){
+  startSession(null, pickMix(P(), cfg.ids, cfg.n), 'mix');
+  R.mixCfg=cfg;
+}
+function showMix(){
+  nav('mix');
+  const p=P(), pl=normPlan(p.plan);
+  const f={src:'done', n:10, pick:doneIds(p)};
+  let openG=f.pick.length?TP[f.pick[0]].g:(S.grade||1), drawn=false;
+  const ids=()=>f.src==='done'?doneIds(p):f.src==='plan'?pl.topics.slice():TOPICS.filter(t=>f.pick.includes(t.id)).map(t=>t.id);
+  const draw=()=>{
+    const keepY=window.scrollY, list=ids(), total=list.reduce((s,id)=>s+BY_TOPIC[id].length,0), n=Math.min(f.n,total);
+    const names=list.slice(0,8).map(id=>'중'+TP[id].g+' '+TP[id].no+'. '+TP[id].nm).join(' · ')+(list.length>8?' 외 '+(list.length-8)+'개':'');
+    const pickHTML=f.src!=='pick'?'':'<div class="tabs" style="margin:8px 0 6px">'+[1,2,3].map(g=>{ const c=TOPICS.filter(t=>t.g===g&&f.pick.includes(t.id)).length;
+        return '<button data-og="'+g+'" class="'+(openG===g?'on':'')+'">중'+g+(c?' ('+c+')':'')+'</button>'; }).join('')+'</div>'+
+      '<div class="opts">'+TOPICS.filter(t=>t.g===openG).map(t=>'<button class="opt'+(f.pick.includes(t.id)?' on':'')+'" data-pt="'+t.id+'" style="text-align:left">'+(f.pick.includes(t.id)?'✓ ':'')+t.no+'. '+esc(t.nm)+'</button>').join('')+'</div>';
+    const srcs=[['done','내가 끝낸 주제']].concat(pl?[['plan','내 계획 범위']]:[],[['pick','직접 고르기']]);
+    render('<h2>🔀 섞어서 점검</h2>'+
+      '<div class="card"><b>어떤 주제를 섞을까요?</b><div class="opts">'+srcs.map(([k,l])=>'<button class="opt'+(f.src===k?' on':'')+'" data-src="'+k+'">'+l+'</button>').join('')+'</div>'+pickHTML+
+      '<p class="note" style="margin:8px 0 0">'+(list.length?'주제 '+list.length+'개 · '+esc(names):'고른 주제가 없어요.')+'</p></div>'+
+      '<div class="card"><b>몇 문제 풀까요?</b><div class="opts">'+[5,10,20].map(k=>'<button class="opt'+(f.n===k?' on':'')+'" data-mn="'+k+'">'+k+'문제</button>').join('')+'</div>'+
+      '<p class="note" style="margin:8px 0 0">약 '+Math.round(n*1.2)+'분 · 다시 볼 문장이 먼저 섞여 나와요. 푸는 동안에는 주제 이름을 숨겨요.</p></div>'+
+      '<div class="err" id="merr"></div>'+
+      '<button class="btn primary wide" id="mgo">시작</button>'+
+      '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+    if(drawn) window.scrollTo(0,keepY); drawn=true;
+    const on=(sel,fn)=>app.querySelectorAll(sel).forEach(b=>b.onclick=()=>{ fn(b.dataset); draw(); });
+    on('[data-src]',d=>{ f.src=d.src; });
+    on('[data-mn]',d=>{ f.n=+d.mn; });
+    on('[data-og]',d=>{ openG=+d.og; });
+    on('[data-pt]',d=>{ f.pick=f.pick.includes(d.pt)?f.pick.filter(x=>x!==d.pt):f.pick.concat(d.pt); });
+    document.getElementById('mgo').onclick=()=>{
+      const l=ids();
+      if(l.length<2){ document.getElementById('merr').textContent='섞으려면 주제를 2개 이상 골라 주세요.'; return; }
+      startMix({ids:l, n:f.n});
+    };
+  };
+  draw();
+}
+function finishMix(){
+  const max=R.items.length*2, score=R.items.reduce((s,x)=>s+x.p,0), cfg=R.mixCfg;
+  const by={}; R.items.forEach(x=>{ const t=Q[x.id].topic; by[t]=by[t]||{s:0,m:0}; by[t].s+=x.p; by[t].m+=2; });
+  const rows=TOPICS.filter(t=>by[t.id]).map(t=>({t, s:by[t.id].s, m:by[t.id].m, ok:by[t.id].s/by[t.id].m>=0.8})).sort((a,b)=>b.s/b.m-a.s/a.m);
+  const weak=rows.filter(r=>!r.ok).pop();
+  const wrongIds=R.items.filter(x=>x.p<2).map(x=>x.id);
+  render('<div class="card"><p class="note" style="margin:0">섞어서 점검 · '+R.items.length+'문제</p>'+
+    '<div class="big">'+score+' <small>/ '+max+'점</small></div></div>'+
+    '<div class="card"><h3 style="margin-top:0">주제별 결과</h3><ul class="rl">'+rows.map(r=>
+      '<li style="align-items:center"><div style="flex:1">'+esc(tname(r.t))+'<small>'+r.s+' / '+r.m+'점</small></div><span class="stt '+(r.ok?'star':'ing')+'" style="white-space:nowrap;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700">'+(r.ok?'잘 기억해요':'한 번 더 봐요')+'</span></li>').join('')+'</ul></div>'+
+    (weak?'<button class="btn primary wide" id="weak">'+esc(weak.t.nm)+' 다시 공부하기</button>':'')+
+    (wrongIds.length?'<button class="btn wide" id="redo" style="margin-top:8px">틀린 문장 다시 쓰기 ('+wrongIds.length+'문제)</button>':'')+
+    '<button class="btn wide" id="again" style="margin-top:8px">한 번 더 섞어 풀기</button>'+
+    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+  const w=document.getElementById('weak'); if(w) w.onclick=()=>showIntro(weak.t.id);
+  const rd=document.getElementById('redo'); if(rd) rd.onclick=()=>startSession(null, wrongIds.map(id=>Q[id]), 'retry');
+  document.getElementById('again').onclick=()=>startMix(cfg);
 }
 
 /* ---------- 공부 플래너 ---------- */
@@ -1271,7 +1453,7 @@ function planInfo(p){
   const tTopics=doneToday.concat(remain.slice(0, Math.max(0, per-doneToday.length)));
   const wrongN=Object.keys(p.wrong).filter(id=>Q[id]).length;
   const retryToday=ss.some(s=>s.mode==='retry' && dk(new Date(s.t))===today);
-  const items=tTopics.map(t=>({k:'t', t, ok:doneDay[t.id]===today}));
+  const items=tTopics.map(t=>({k:'t', t, ok:doneDay[t.id]===today, done:acc[t.id]?acc[t.id].size:0}));
   if(wrongN||retryToday) items.push({k:'r', n:Math.min(3,wrongN), ok:retryToday});
   const allOk=items.length>0 && items.every(x=>x.ok);
   /* 앞으로의 계획: 오늘 분량을 아직 다 안 했으면 오늘부터 */
@@ -1322,7 +1504,7 @@ function todayCard(){
     h+='<p style="margin:0 0 8px">계획한 주제를 모두 끝냈어요! 👏<br><span class="note">새 계획을 세우거나 원하는 주제를 골라 풀어요.</span></p>';
   }else{
     h+='<ul class="todo">'+I.items.map(x=>'<li class="'+(x.ok?'ok':'')+'"><span class="bx">'+(x.ok?'✓':'')+'</span>'+
-      (x.k==='t'?esc('중'+x.t.g+' · '+x.t.no+'. '+x.t.nm)+' 8문제':'다시 볼 문장 '+(x.ok?'':x.n+'개'))+'</li>').join('')+'</ul>';
+      (x.k==='t'?esc('중'+x.t.g+' · '+x.t.no+'. '+x.t.nm)+(x.ok?'':' · 유형 '+x.done+'/4'):'다시 볼 문장 '+(x.ok?'':x.n+'개'))+'</li>').join('')+'</ul>';
     h+=I.allOk?'<p style="margin:0 0 8px;font-weight:700;color:var(--ok)">오늘 할 일을 다 했어요! 👏</p>':'<button class="btn primary wide" id="todo">바로 시작</button>';
   }
   if(I.goal && I.remain.length) h+='<p class="note" style="margin:8px 0 0;text-align:center">목표 날짜('+mdk(I.goal.k)+')까지 '+(I.goal.left>0?I.goal.left+'일':I.goal.left===0?'오늘까지':'지났어요')+' · 남은 주제 '+I.remain.length+'개</p>';
@@ -1330,19 +1512,25 @@ function todayCard(){
     '<button class="btn sm ghost" id="myplan" style="min-height:32px;padding:4px 8px">내 계획 ›</button></div>'+weekHTML(I)+'</div>';
   return h;
 }
+/* 계획을 세운 뒤 아직 안 푼 유형부터 시작 */
+function startPlanned(tid){
+  const p=P(), since=pd(p.plan.start).getTime();
+  startType(tid, nextType(typesDone(p,tid,since))||TYPES[0]);
+}
 function bindToday(){
   const p=P();
   const mk=document.getElementById('mkplan'); if(mk) mk.onclick=()=>showPlanSetup();
   const mp=document.getElementById('myplan'); if(mp) mp.onclick=()=>showPlan();
   const go=()=>{ const I=planInfo(p); const x=I.items.find(y=>!y.ok) || (I.remain[0]&&{k:'t',t:I.remain[0]});
     if(!x) return;
-    if(x.k==='t') startSession(x.t.id, pickQs(x.t.id), 'normal');
+    if(x.k==='t') startPlanned(x.t.id);
     else startSession(null, shuffle(Object.keys(p.wrong).filter(id=>Q[id])).slice(0,3).map(id=>Q[id]), 'retry'); };
   const td=document.getElementById('todo'); if(td) td.onclick=go;
-  const ah=document.getElementById('ahead'); if(ah) ah.onclick=()=>{ const t=planInfo(p).remain[0]; if(t) startSession(t.id, pickQs(t.id), 'normal'); };
+  const ah=document.getElementById('ahead'); if(ah) ah.onclick=()=>{ const t=planInfo(p).remain[0]; if(t) startPlanned(t.id); };
 }
 /* 계획 세우기·바꾸기 */
 function showPlanSetup(){
+  nav('planSetup');
   const p=P(), old=normPlan(p.plan);
   const f=old?{scope:old.scope, g:old.g||1, pick:old.scope==='pick'?old.topics.slice():[], days:old.days.slice(), by:old.by, per:old.per, goal:old.goal}
              :{scope:'grade', g:S.grade||1, pick:[], days:[1,3,5], by:'per', per:1, goal:''};
@@ -1364,7 +1552,7 @@ function showPlanSetup(){
     const dd=studyDays(f.days, new Date(), f.goal);
     if(!dd) return {ok:false, h:'<span style="color:var(--warn)">목표 날짜까지 공부하는 날이 없어요. 요일을 더 고르거나 날짜를 늦춰 주세요.</span>'};
     const per=Math.ceil(n/dd);
-    return {ok:true, h:'목표 날짜('+mdk(f.goal)+')까지 공부하는 날이 '+dd+'일이에요.<br>주제 '+n+'개를 끝내려면 <b>하루 주제 '+per+'개 (약 '+per*10+'분)</b>씩 하면 돼요.'+
+    return {ok:true, h:'목표 날짜('+mdk(f.goal)+')까지 공부하는 날이 '+dd+'일이에요.<br>주제 '+n+'개를 끝내려면 <b>하루 주제 '+per+'개 (약 '+per*15+'분)</b>씩 하면 돼요.'+
       (per>=3?'<br><span style="color:var(--warn)">하루 분량이 많아요. 요일을 더 고르거나 날짜를 늦춰 보세요.</span>':(dd>n?'<br>남는 날은 다시 볼 문장을 복습해요.':''))};
   }
   let drawn=false;
@@ -1386,7 +1574,7 @@ function showPlanSetup(){
       '<p class="note" style="margin:6px 0 2px">공부할 요일</p><div class="opts days">'+WEEK.map(w=>'<button class="opt'+(f.days.includes(w)?' on':'')+'" data-pd="'+w+'">'+WD[w]+'</button>').join('')+'</div>'+
       '<p class="note" style="margin:10px 0 2px">정하는 방법</p><div class="opts">'+[['per','하루 분량 정하기'],['date','목표 날짜 정하기']].map(([k,l])=>'<button class="opt'+(f.by===k?' on':'')+'" data-by="'+k+'">'+l+'</button>').join('')+'</div>'+
       (f.by==='per'
-        ? '<p class="note" style="margin:10px 0 2px">하루 분량</p><div class="opts">'+[1,2,3].map(k=>'<button class="opt'+(f.per===k?' on':'')+'" data-pp="'+k+'">주제 '+k+'개 · 약 '+k*10+'분</button>').join('')+'</div>'
+        ? '<p class="note" style="margin:10px 0 2px">하루 분량</p><div class="opts">'+[1,2,3].map(k=>'<button class="opt'+(f.per===k?' on':'')+'" data-pp="'+k+'">주제 '+k+'개 · 약 '+k*15+'분</button>').join('')+'</div>'
         : '<p class="note" style="margin:10px 0 2px">목표 날짜 <span class="note">(이날까지 다 끝내요)</span></p><input type="date" id="pgoal" min="'+todayK+'" value="'+esc(f.goal)+'">')+
       '<div class="psum" style="margin-top:14px">'+sm.h+'</div>'+
       '<p class="note" style="margin-top:8px">못 한 날의 주제는 다음 공부하는 날로 넘어가요.'+(f.by==='date'?' 목표 날짜 방식은 하루 분량을 날마다 다시 계산해요.':'')+' 계획을 바꾸거나 지워도 문제 기록은 그대로예요.</p>'+
@@ -1419,6 +1607,7 @@ function showPlanSetup(){
 /* 내 계획 */
 function showPlan(){
   const p=P(), I=planInfo(p); if(!I){ showPlanSetup(); return; }
+  nav('plan');
   const pct=Math.round(I.doneN/I.list.length*100);
   let ex='';
   if(I.goal){ ex=I.goal.left>0?'목표 날짜('+mdk(I.goal.k)+')까지 '+I.goal.left+'일 · ':(I.goal.left===0?'오늘이 목표 날짜예요 · ':'목표 날짜가 지났어요 · ');
