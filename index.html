@@ -219,6 +219,16 @@ input[type=date]{padding:10px 12px;border:1.5px solid var(--line);border-radius:
 .wk .d.now{background:var(--brand-soft);border:2px solid var(--brand);color:var(--brand-ink);font-size:12px}
 .wk .d.miss{background:var(--mid-soft);border-color:var(--mid);color:var(--mid-ink)}
 .wk .d.rest{color:var(--sub);font-weight:400}
+:root{--stamp:#d62f2f}
+.today{position:relative}
+.today .tl,.today .todo,.today>p{padding-right:66px}
+.bst{position:absolute;top:8px;right:10px;width:58px;height:58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;line-height:1.15;color:var(--sub);border:2px dashed var(--line-strong)}
+.bst.on{color:var(--stamp);border:3px double var(--stamp);transform:rotate(-12deg);cursor:pointer;animation:bstin .45s ease-out}
+.bst.on span:first-child{font-size:17px}
+.bst span{font-size:11.5px}
+@keyframes bstin{0%{transform:scale(1.8) rotate(-12deg);opacity:0}70%{transform:scale(.92) rotate(-12deg);opacity:1}100%{transform:scale(1) rotate(-12deg)}}
+.wk .d.stp{border-color:var(--stamp);background:#fdecec;display:flex;align-items:center;justify-content:center;padding:3px 0}
+.wst{width:24px;height:24px;border-radius:50%;border:2px solid var(--stamp);color:var(--stamp);font-style:normal;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;transform:rotate(-12deg)}
 .prog{height:10px;background:var(--muted);border-radius:5px;overflow:hidden;margin:6px 0}
 .prog i{display:block;height:100%;background:var(--brand);border-radius:5px}
 .legend{font-size:13px;color:var(--sub);text-align:center;margin-top:8px}
@@ -1669,15 +1679,23 @@ function rangeText(pl){
   const gs=[...new Set(TOPICS.filter(t=>pl.topics.includes(t.id)).map(t=>t.g+'단계'))];
   return gs.join('·')+'에서 고른 주제 '+pl.topics.length+'개';
 }
-function weekHTML(I){
-  return '<div class="wk">'+WEEK.map(w=>'<div class="h">'+WD[w]+'</div>').join('')+I.week.map(w=>'<div class="d '+w.c+'">'+w.tx+'</div>').join('')+'</div>';
+/* 오늘 할 일 안의 큰 도장: 받았으면 빨간 도장, 아직이면 점선 동그라미 */
+function bigStamp(p){
+  const st=stampDays(p), k=dk(new Date());
+  if(st[k]){ const n=Object.keys(st).filter(d=>d.slice(0,7)===k.slice(0,7)).length;
+    return '<div class="bst on" data-go="cal" title="오늘 도장 · 이번 달 '+n+'번째 (누르면 공부 달력)"><span>참</span><span>잘했어요</span></div>'; }
+  return '<div class="bst" title="주제 하나 4가지 유형을 끝내면 도장을 받아요"><span>오늘</span><span>도장</span></div>';
+}
+function weekHTML(I, st){
+  /* 도장 받은 날은 칸 안에 작은 빨간 도장 */
+  return '<div class="wk">'+WEEK.map(w=>'<div class="h">'+WD[w]+'</div>').join('')+I.week.map(w=>(st&&st[w.k])?'<div class="d stp"><i class="wst">참</i></div>':'<div class="d '+w.c+'">'+w.tx+'</div>').join('')+'</div>';
 }
 function todayCard(){
   const p=P(); const I=planInfo(p);
   if(!I) return '<div class="card"><h3 style="margin-top:0;display:flex;justify-content:space-between;gap:8px">📅 공부 계획 세우기'+stampTag(p)+'</h3><p class="note">공부할 범위와 기간을 정하면, 날마다 순서대로 알려 줘요.</p>'+
     '<button class="btn wide" id="mkplan">계획 세우기</button></div>';
   const d=new Date();
-  let h='<div class="card today"><p class="tl" style="display:flex;justify-content:space-between;gap:8px"><span>오늘 할 일 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')</span>'+stampTag(p)+'</p>';
+  let h='<div class="card today"><p class="tl">오늘 할 일 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')</p>'+bigStamp(p);
   if(!I.tday && !I.items.some(x=>x.ok)){
     const u=I.up[0];
     h+='<p style="margin:0 0 8px">오늘은 쉬는 날이에요.'+(u?'<br><span class="note">다음 공부: '+md(u.d)+' · '+esc(u.nm)+'</span>':'')+'</p>';
@@ -1689,9 +1707,10 @@ function todayCard(){
       (x.k==='t'?esc(x.t.g+'단계 · '+x.t.no+'. '+x.t.nm)+(x.ok?'':' · 유형 '+x.done+'/4'):'다시 볼 문장 '+(x.ok?'':x.n+'개'))+'</li>').join('')+'</ul>';
     h+=I.allOk?'<p style="margin:0 0 8px;font-weight:700;color:var(--ok)">오늘 할 일을 다 했어요! 👏</p>':'<button class="btn primary wide" id="todo">바로 시작</button>';
   }
+  const st=stampDays(p), wkSt=I.week.filter(w=>st[w.k]).length;
   if(I.goal && I.remain.length) h+='<p class="note" style="margin:8px 0 0;text-align:center">목표 날짜('+mdk(I.goal.k)+')까지 '+(I.goal.left>0?I.goal.left+'일':I.goal.left===0?'오늘까지':'지났어요')+' · 남은 주제 '+I.remain.length+'개</p>';
-  h+='</div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="note" style="margin:0">이번 주 · '+I.planDays.length+'일 중 '+I.weekDone+'일 했어요</span>'+
-    '<button class="btn sm ghost" id="myplan" style="min-height:32px;padding:4px 8px">내 계획 ›</button></div>'+weekHTML(I)+'</div>';
+  h+='</div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="note" style="margin:0">이번 주 · '+I.planDays.length+'일 중 '+I.weekDone+'일 했어요'+(wkSt?'<br>도장 <b style="color:var(--stamp)">'+wkSt+'개</b>':'')+'</span>'+
+    '<button class="btn sm ghost" id="myplan" style="min-height:32px;padding:4px 8px;flex:none;white-space:nowrap">내 계획 ›</button></div>'+weekHTML(I, st)+'</div>';
   return h;
 }
 /* 계획을 세운 뒤 아직 안 푼 유형부터 시작 */
