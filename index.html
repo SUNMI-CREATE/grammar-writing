@@ -155,6 +155,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand)}
 .m-bad{background:var(--warn-soft);color:var(--warn-ink);text-decoration:underline wavy var(--warn);text-underline-offset:3px;border-radius:4px;padding:0 3px;font-weight:700}
 .m-fix{background:var(--ok-soft);color:var(--ok-ink);border-radius:4px;padding:0 3px;font-weight:800}
 .m-ins{color:var(--warn);font-weight:800}
+.m-del{color:var(--warn-ink);text-decoration:line-through;text-decoration-color:var(--warn);text-decoration-thickness:2px;background:var(--warn-soft);border-radius:4px;padding:0 3px}
 .claim{font-size:14px;margin-top:10px}
 /* 결과 */
 .big{font-size:44px;font-weight:800;color:var(--brand);line-height:1.1}
@@ -1257,16 +1258,18 @@ function check(){
 function diffHTML(ops){
   return ops.map(([o,w])=>o==='='?esc(w):o==='-'?'<span class="d-del">'+esc(w)+'</span>':'<span class="d-add">'+esc(w)+'</span>').join(' ');
 }
-/* 틀린 곳 고쳐 쓰기: 문제 문장에서 틀린 단어와, 고친 문장에서 바뀐 단어를 표시 */
-function fixMarks(q){
-  const gw=q.given.trim().split(/\s+/), key=w=>normBase(w)||w;
+/* 틀린 곳 표시: from 문장에서 틀린 단어(물결)·빠진 자리(∨), 맞는 문장에서 바뀐 단어(초록)를 표시.
+   맞는 문장이 여러 개면 from과 가장 가까운 것을 쓴다. */
+const fixMarks=q=>markPair(q.given, q.ans);
+function markPair(from, answers, bad){
+  const gw=String(from).trim().split(/\s+/), key=w=>normBase(w)||w;
   let best=null;
-  q.ans.forEach(a=>{ const aw=a.trim().split(/\s+/), al=align(gw.map(key), aw.map(key)); if(!best||al.d<best.al.d) best={aw, al}; });
+  answers.forEach(a=>{ const aw=a.trim().split(/\s+/), al=align(gw.map(key), aw.map(key)); if(!best||al.d<best.al.d) best={aw, al}; });
   let gi=0, ai=0, prev='';
   const G=[], A=[];
   best.al.ops.forEach(([o])=>{
     if(o==='='){ G.push(esc(gw[gi++])); A.push(esc(best.aw[ai++])); }
-    else if(o==='-'){ G.push('<span class="m-bad">'+esc(gw[gi++])+'</span>'); }
+    else if(o==='-'){ G.push('<span class="'+(bad||'m-bad')+'">'+esc(gw[gi++])+'</span>'); }
     else { if(prev!=='-') G.push('<span class="m-ins" title="여기에 빠진 말이 있어요">∨</span>'); A.push('<span class="m-fix">'+esc(best.aw[ai++])+'</span>'); }
     prev=o;
   });
@@ -1276,13 +1279,13 @@ function feedbackHTML(q, raw, g){
   const head=g.score===2?'⭕ 정답이에요 (2점)':g.score===1?'🔺 거의 맞았어요 (1점)':'✖ 다시 볼까요 (0점)';
   let h='<div class="fb s'+g.score+'"><h3>'+head+'</h3>';
   if(q.type==='fix'){ const fm=fixMarks(q);
-    h+='<div class="fixbox"><div class="lbl">틀린 곳</div><div class="en">'+fm.g+'</div><div class="lbl">이렇게 고쳐요</div><div class="en">'+fm.a+'</div></div>'; }
+    h+='<div class="fixbox"><div class="lbl">문제에서 틀린 곳</div><div class="en">'+fm.g+'</div><div class="lbl">고친 문장</div><div class="en">'+fm.a+'</div></div>'; }
   if(R.mode==='mix') h+='<p style="margin:0 0 6px"><b>'+esc(tname(TP[q.topic]))+'</b> 문제였어요.</p>';
   if(g.score<2){
-    h+='<div class="lbl">내 답</div><div class="en">'+esc(raw)+'</div>';
-    h+='<div class="lbl">고쳐 보면 <span style="font-weight:400">(지울 곳은 줄, 넣을 곳은 굵게)</span></div><div class="en">'+diffHTML(g.ops)+'</div>';
-  }
-  h+='<div class="lbl">'+(g.score<2?'정답':'정답 문장')+'</div><div class="en">'+esc(g.score===2?raw:g.best)+'</div>';
+    const mp=markPair(raw, [g.best], 'm-del');
+    h+='<div class="lbl">내 답 <span style="font-weight:400">(틀린 곳에 줄)</span></div><div class="en">'+mp.g+'</div>'+
+      '<div class="lbl">고쳐 보기 <span style="font-weight:400">(고친 곳은 초록색)</span></div><div class="en">'+mp.a+'</div>';
+  }else h+='<div class="lbl">정답 문장</div><div class="en">'+esc(raw)+'</div>';
   const others=q.ans.filter(a=>a!==g.best && a!==raw);
   if(others.length) h+='<div class="lbl">이렇게 써도 맞아요</div><div class="en">'+others.map(esc).join('<br>')+'</div>';
   if(g.notes.length) h+='<div class="lbl">고칠 점</div><ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
