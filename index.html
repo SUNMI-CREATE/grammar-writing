@@ -1422,9 +1422,7 @@ function showRecords(){
   const done=TOPICS.filter(t=>typesDone(p,t.id).size);
   const wrong=Object.keys(p.wrong).filter(id=>Q[id]).sort((a,b)=>p.wrong[b].t-p.wrong[a].t);
   const stars=TOPICS.filter(t=>isStar(p,t.id)).length;
-  const recent=p.sessions.slice(-10).reverse();
   const L=lvInfo(xpAll(p)), nStamp=Object.keys(stampDays(p)).length;
-  const recLi=s=>'<li><span class="pt p1">'+(s.mode==='bolt'?fmtT(s.ms):'⭕ '+(s.items||[]).filter(x=>x.p===2).length+'/'+(s.items||[]).length)+'</span><div>'+sessLabel(s)+'<small>'+fmt(s.t)+'</small></div></li>';
   render('<h2>'+esc(S.cur)+'의 기록</h2>'+
     /* 요약: 레벨 막대 + 도장·★ */
     '<div class="card rsum"><div class="rlv"><b>Lv.'+L.lv+'</b><span class="note">다음 레벨까지 '+(L.need-L.cur)+'</span></div>'+
@@ -1444,10 +1442,6 @@ function showRecords(){
       return '<li><div>'+esc(tname(t))+(isStar(p,t.id)?' <span class="star">★</span>':'')+'</div><span class="dots" title="4가지 유형 중 '+st.size+'개">'+TYPES.map(ty=>'<i class="'+(st.has(ty)?'y':'')+'"></i>').join('')+'</span></li>'; }).join('')+'</ul>'+
       '<p class="note" style="margin:6px 0 0">● 끝낸 유형 · 4칸을 다 채우면 그 주제 학습 완료</p>'
       :'<p class="note" style="margin:0">아직 연습한 주제가 없어요.</p>')+'</div>'+
-    '<div class="card"><h3 style="margin-top:0">최근 연습</h3>'+
-    (recent.length?'<ul class="rl">'+recent.slice(0,5).map(recLi).join('')+'</ul>'+
-      (recent.length>5?'<details class="fold"><summary>더 보기</summary><ul class="rl">'+recent.slice(5).map(recLi).join('')+'</ul></details>':'')
-      :'<p class="note" style="margin:0">아직 없어요.</p>')+'</div>'+
     /* 부모님용: 한곳에 접어 둠 */
     '<details class="card fold pfold"><summary><b>⚙️ 설정 · 부모님 확인</b></summary>'+
     (p.claims.length?'<h3>"제 답도 맞는 것 같아요" ('+p.claims.length+'개)</h3><p class="note">선생님이나 부모님이 확인해 주세요. 맞는 답이면 다음 버전에서 정답 목록에 넣을게요.</p><ul class="rl">'+
