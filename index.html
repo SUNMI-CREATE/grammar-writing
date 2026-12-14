@@ -1134,7 +1134,7 @@ function showIntro(tid){
     '</div><div class="card"><h3 style="margin-top:0">4단계 쓰기 연습</h3>'+
     '<p class="note">1번부터 차례로 풀면 좋아요. 유형마다 3문제이고, 4가지를 다 풀면 학습 완료예요.'+(td.size&&next?' <b>(지금 '+td.size+'개 끝)</b>':'')+'</p>'+
     '<div class="typesel">'+TYPES.map((ty,k)=>'<button class="btn'+(td.has(ty)?' did':'')+(ty===next?' rec':'')+'" data-ty="'+ty+'"><span class="sn">'+(k+1)+'</span>'+TYPE_NM[ty]+(td.has(ty)?'<span class="ck">✓</span>':'')+'</button>').join('')+'</div></div>'+
-    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+    '<button class="btn ghost wide" data-go="topics">처음으로</button>');
   app.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{ const ty=b.dataset.ty; withPre(t.nm+' · '+TYPE_NM[ty], ()=>startType(tid, ty)); });
 }
 const TYPES=['arr','fix','ko','cond'];
@@ -1330,7 +1330,7 @@ function finish(){
     (wrongIds.length?'<button class="btn '+(nx?'':'primary ')+'wide" id="redo" style="margin-top:12px">틀린 것만 다시 쓰기 ('+wrongIds.length+'문제)</button>':'')+
     (R.mode==='type'?'<button class="btn wide" id="again" style="margin-top:8px">이 유형 다시 연습</button>':'')+
     (R.mode==='type'?'<button class="btn wide" id="other" style="margin-top:8px">다른 유형 고르기</button>':'')+
-    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button></div>');
+    '<button class="btn ghost wide" data-go="topics">처음으로</button></div>');
   const tid=R.tid, ty=R.ty;
   const rd=document.getElementById('redo'); if(rd) rd.onclick=()=>startSession(tid, wrongIds.map(id=>Q[id]), 'retry');
   const ag=document.getElementById('again'); if(ag) ag.onclick=()=>startType(tid, ty);
@@ -1378,7 +1378,7 @@ function showRecords(){
     '<div class="row"><button class="btn sm" id="exp">기록 파일로 내보내기</button><button class="btn sm" id="imp">기록 파일 불러오기</button><input type="file" id="impf" accept=".json,application/json" hidden></div>'+
     '<div class="err" id="ierr"></div>'+
     '<h3>별명 바꾸기</h3><div class="row"><button class="btn sm" id="sw">다른 별명으로 쓰기</button></div></div>'+
-    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+    '<button class="btn ghost wide" data-go="topics">처음으로</button>');
   const rw=document.getElementById('rw'); if(rw) rw.onclick=()=>startSession(null, wrong.slice(0,8).map(id=>Q[id]), 'retry');
   const bindCal=()=>app.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{
     cm+=+b.dataset.cm; if(cm<0){ cm=11; cy--; } if(cm>11){ cm=0; cy++; }
@@ -1474,7 +1474,7 @@ function showMix(){
       '<p class="note" style="margin:8px 0 0">약 '+Math.round(n*1.2)+'분 · 다시 볼 문장이 먼저 섞여 나와요. 푸는 동안에는 주제 이름을 숨겨요.</p></div>'+
       '<div class="err" id="merr"></div>'+
       '<button class="btn primary wide" id="mgo">시작</button>'+
-      '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+      '<button class="btn ghost wide" data-go="topics">처음으로</button>');
     if(drawn) window.scrollTo(0,keepY); drawn=true;
     const on=(sel,fn)=>app.querySelectorAll(sel).forEach(b=>b.onclick=()=>{ fn(b.dataset); draw(); });
     on('[data-src]',d=>{ f.src=d.src; });
@@ -1502,7 +1502,7 @@ function finishMix(){
     (weak?'<button class="btn primary wide" id="weak">'+esc(weak.t.nm)+' 다시 공부하기</button>':'')+
     (wrongIds.length?'<button class="btn wide" id="redo" style="margin-top:8px">틀린 문장 다시 쓰기 ('+wrongIds.length+'문제)</button>':'')+
     '<button class="btn wide" id="again" style="margin-top:8px">한 번 더 섞어 풀기</button>'+
-    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+    '<button class="btn ghost wide" data-go="topics">처음으로</button>');
   const w=document.getElementById('weak'); if(w) w.onclick=()=>showIntro(weak.t.id);
   const rd=document.getElementById('redo'); if(rd) rd.onclick=()=>startSession(null, wrongIds.map(id=>Q[id]), 'retry');
   document.getElementById('again').onclick=()=>startMix(cfg);
@@ -1727,7 +1727,7 @@ function showPlan(){
     '<div class="legend"><span style="color:var(--ok)">✓ 했음</span> · <span style="color:var(--brand-ink)">○ 할 날</span> · <span style="color:var(--mid)">! 못 함</span> · · 쉬는 날</div></div>'+
     '<div class="card"><h3 style="margin-top:0">다가오는 계획</h3>'+
     (I.up.length?'<ul class="rl">'+I.up.slice(0,5).map(u=>'<li><span class="pt p1" style="min-width:74px">'+md(u.d)+'</span><div>'+esc(u.nm)+'</div></li>').join('')+'</ul>':'<p class="note">남은 주제가 없어요.</p>')+'</div>'+
-    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+    '<button class="btn ghost wide" data-go="topics">처음으로</button>');
   document.getElementById('pedit').onclick=()=>showPlanSetup();
 }
 
@@ -1802,7 +1802,7 @@ function withPre(label, fn){
     '<p>지난번에 틀린 문장이 <b>'+all.length+'개</b> 있어요.<br>'+(all.length>5?'그중 <b>5개</b>를 ':'')+'다시 풀고 나서 공부를 시작해요.</p>'+
     '<p class="note">이어서 할 공부: <b>'+esc(label)+'</b><br>맞히면 그 문장은 졸업이에요. 또 틀려도 괜찮아요.</p>'+
     '<button class="btn primary wide" id="prego">다시 풀기 시작</button></div>'+
-    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+    '<button class="btn ghost wide" data-go="topics">처음으로</button>');
   document.getElementById('prego').onclick=()=>{ startSession(null, ids.map(id=>Q[id]), 'retry'); R.pre={fn, label}; };
 }
 function finishPre(){
@@ -1814,7 +1814,7 @@ function finishPre(){
       return '<li><span class="pt p'+x.p+'">'+x.p+'점</span><div><small>'+esc(q.ko)+'</small><div class="en">'+esc(x.a)+'</div>'+
         (x.p<2?'<small>정답: <span class="en">'+esc(q.ans[0])+'</span></small>':'')+'</div></li>'; }).join('')+'</ul>'+
     '<button class="btn primary wide" id="prenx" style="margin-top:12px">이어서: '+esc(pr.label)+'</button></div>'+
-    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+    '<button class="btn ghost wide" data-go="topics">처음으로</button>');
   document.getElementById('prenx').onclick=()=>pr.fn();
 }
 
@@ -1904,7 +1904,7 @@ function boltEnd(){
     '<div class="big">'+fmtT(ms)+'</div><p style="margin-top:8px">'+cmp+'</p></div>'+
     rewardHTML(p, xp0, st0)+
     '<button class="btn primary wide" id="bagain">한 번 더 도전</button>'+
-    '<button class="btn ghost wide" data-go="topics">주제 목록으로</button>');
+    '<button class="btn ghost wide" data-go="topics">처음으로</button>');
   document.getElementById('bagain').onclick=()=>boltStart();
 }
 
