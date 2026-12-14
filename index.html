@@ -151,6 +151,10 @@ input:focus,textarea:focus{outline:none;border-color:var(--brand)}
 .fb li{margin:3px 0;line-height:1.6}
 .d-del{background:var(--del);text-decoration:line-through;text-decoration-thickness:1.5px;border-radius:4px;padding:0 2px}
 .d-add{background:var(--add);border-radius:4px;padding:0 2px;font-weight:700}
+.fixbox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:2px 12px 10px;margin:6px 0 4px}
+.m-bad{background:var(--warn-soft);color:var(--warn-ink);text-decoration:underline wavy var(--warn);text-underline-offset:3px;border-radius:4px;padding:0 3px;font-weight:700}
+.m-fix{background:var(--ok-soft);color:var(--ok-ink);border-radius:4px;padding:0 3px;font-weight:800}
+.m-ins{color:var(--warn);font-weight:800}
 .claim{font-size:14px;margin-top:10px}
 /* 결과 */
 .big{font-size:44px;font-weight:800;color:var(--brand);line-height:1.1}
@@ -1253,9 +1257,26 @@ function check(){
 function diffHTML(ops){
   return ops.map(([o,w])=>o==='='?esc(w):o==='-'?'<span class="d-del">'+esc(w)+'</span>':'<span class="d-add">'+esc(w)+'</span>').join(' ');
 }
+/* 틀린 곳 고쳐 쓰기: 문제 문장에서 틀린 단어와, 고친 문장에서 바뀐 단어를 표시 */
+function fixMarks(q){
+  const gw=q.given.trim().split(/\s+/), key=w=>normBase(w)||w;
+  let best=null;
+  q.ans.forEach(a=>{ const aw=a.trim().split(/\s+/), al=align(gw.map(key), aw.map(key)); if(!best||al.d<best.al.d) best={aw, al}; });
+  let gi=0, ai=0, prev='';
+  const G=[], A=[];
+  best.al.ops.forEach(([o])=>{
+    if(o==='='){ G.push(esc(gw[gi++])); A.push(esc(best.aw[ai++])); }
+    else if(o==='-'){ G.push('<span class="m-bad">'+esc(gw[gi++])+'</span>'); }
+    else { if(prev!=='-') G.push('<span class="m-ins" title="여기에 빠진 말이 있어요">∨</span>'); A.push('<span class="m-fix">'+esc(best.aw[ai++])+'</span>'); }
+    prev=o;
+  });
+  return {g:G.join(' '), a:A.join(' ')};
+}
 function feedbackHTML(q, raw, g){
   const head=g.score===2?'⭕ 정답이에요 (2점)':g.score===1?'🔺 거의 맞았어요 (1점)':'✖ 다시 볼까요 (0점)';
   let h='<div class="fb s'+g.score+'"><h3>'+head+'</h3>';
+  if(q.type==='fix'){ const fm=fixMarks(q);
+    h+='<div class="fixbox"><div class="lbl">틀린 곳</div><div class="en">'+fm.g+'</div><div class="lbl">이렇게 고쳐요</div><div class="en">'+fm.a+'</div></div>'; }
   if(R.mode==='mix') h+='<p style="margin:0 0 6px"><b>'+esc(tname(TP[q.topic]))+'</b> 문제였어요.</p>';
   if(g.score<2){
     h+='<div class="lbl">내 답</div><div class="en">'+esc(raw)+'</div>';
