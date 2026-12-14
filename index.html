@@ -1674,7 +1674,7 @@ function weekHTML(I){
 }
 function todayCard(){
   const p=P(); const I=planInfo(p);
-  if(!I) return '<div class="card"><h3 style="margin-top:0;display:flex;justify-content:space-between;gap:8px">📅 공부 계획 세우기'+stampTag(p)+'</h3><p class="note">공부할 범위와 기간을 정하면, 날마다 할 주제를 문제집 순서대로 알려 줘요.</p>'+
+  if(!I) return '<div class="card"><h3 style="margin-top:0;display:flex;justify-content:space-between;gap:8px">📅 공부 계획 세우기'+stampTag(p)+'</h3><p class="note">공부할 범위와 기간을 정하면, 날마다 순서대로 알려 줘요.</p>'+
     '<button class="btn wide" id="mkplan">계획 세우기</button></div>';
   const d=new Date();
   let h='<div class="card today"><p class="tl" style="display:flex;justify-content:space-between;gap:8px"><span>오늘 할 일 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')</span>'+stampTag(p)+'</p>';
