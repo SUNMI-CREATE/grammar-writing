@@ -1379,12 +1379,14 @@ function finish(){
     tallyHTML(R.items)+'<p style="margin-top:6px">'+msg+'</p>'+
     (R.mode==='type'?'<p class="note">'+(isStar(p,R.tid)?'이 주제는 \'잘해요 ★\'를 받았어요.':'4가지 유형 모두 <b>⭕ 2개 + 🔺 1개</b> 이상이면 \'잘해요 ★\'가 돼요.')+'</p>':'')+
     (R.items.some(x=>x.p<2)?'<p style="margin:14px 0 0"><b>다시 볼 문장</b></p><ul class="rl">'+R.items.filter(x=>x.p<2).map(x=>itemHTML(x, TYPE_NM[Q[x.id].type]+' · ')).join('')+'</ul>':'')+
-    (wrongIds.length?'<button class="btn '+(nx?'':'primary ')+'wide" id="redo" style="margin-top:12px">틀린 것만 다시 쓰기 ('+wrongIds.length+'문제)</button>':'')+
+    (nx?'<button class="btn primary wide" id="nx" style="margin-top:14px">다음: '+TYPE_NM[nx]+' ›</button>':'')+
+    (wrongIds.length?'<button class="btn '+(nx?'':'primary ')+'wide" id="redo" style="margin-top:'+(nx?8:14)+'px">틀린 것만 다시 쓰기 ('+wrongIds.length+'문제)</button>':'')+
     (R.mode==='type'?'<button class="btn wide" id="again" style="margin-top:8px">이 유형 다시 연습</button>':'')+
     '<button class="btn ghost wide" data-go="topics">처음으로</button></div>');
   const tid=R.tid, ty=R.ty;
   const rd=document.getElementById('redo'); if(rd) rd.onclick=()=>startSession(tid, wrongIds.map(id=>Q[id]), 'retry');
   const ag=document.getElementById('again'); if(ag) ag.onclick=()=>startType(tid, ty);
+  const nb=document.getElementById('nx'); if(nb) nb.onclick=()=>startType(tid, nx);
   app.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>startType(tid, b.dataset.nt));
 }
 function sessLabel(s){
